@@ -121,6 +121,10 @@
   .cal-slot .evs { flex:1; min-width:0; }
   .cal-ev { font-size:10px; color:#fff; border-radius:4px; padding:1.5px 4px; margin-bottom:2px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .cal-ev.closed { opacity:.5; }
+  /* Full-day class (2026-12-08): ONE block across the AM and PM rows, no break between them. */
+  .cal-slot.fd .sl { line-height:17px; padding-top:0; }
+  .cal-ev.fdev { min-height:32px; white-space:normal; line-height:1.25; display:flex; flex-direction:column; justify-content:center; }
+  .cal-ev.fdev small { font-size:8.5px; font-weight:400; opacity:.9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   @media print {
     @page { size: A4 landscape; margin: 8mm; }
     body { background:#fff; }
@@ -718,17 +722,17 @@ function slotsOf(t) {
   for (let i = s; i <= Math.max(s, e); i++) out.push(i);
   return out;
 }
-const SHORTNAMES = { 'Master Claude: Agentic AI Masterclass': 'Claude L1', 'AI Animation Masterclass': 'Animation L1', 'F2F Master Claude - Agentic AI Masterclass': 'F2F Claude L1', 'F2F AI Animation Masterclass': 'F2F Animation L1', 'F2F AI Animation Automation': 'F2F Animation L2', 'F2F Master Claude - Build': 'F2F Claude L2', 'Claude Corporate Full Day': 'Claude Corp FD', 'Master Copilot: AI for Everyday Work': 'Copilot', 'Corp Class Half Day': 'Corp ½ day', 'Corp Class Full Day': 'Corp full day' };
+const SHORTNAMES = { 'Master Claude - Agentic AI Masterclass (Full Day)': 'Claude Full Day', 'Claude Sprint': 'Claude Sprint', 'AI Animation Masterclass (Full Day)': 'Animation Full Day', 'AI Animation Sprint': 'Animation Sprint', 'Master ChatGPT - Build Your Own AI Assistant': 'ChatGPT Full Day', 'ChatGPT Sprint': 'ChatGPT Sprint', 'Master Claude - Agentic AI Masterclass': 'Claude L1', 'Master Claude: Agentic AI Masterclass': 'Claude L1', 'AI Animation Masterclass': 'Animation L1', 'F2F Master Claude - Agentic AI Masterclass': 'F2F Claude L1', 'F2F AI Animation Masterclass': 'F2F Animation L1', 'F2F AI Animation Automation': 'F2F Animation L2', 'F2F Master Claude - Build': 'F2F Claude L2', 'Claude Corporate Full Day': 'Claude Corp FD', 'Master Copilot: AI for Everyday Work': 'Copilot', 'Corp Class Half Day': 'Corp ½ day', 'Corp Class Full Day': 'Corp full day' };
 const shortName = (n) => SHORTNAMES[n] || (n.length > 14 ? n.slice(0, 13) + '…' : n);
 // Calendar cells are narrow - a long label clips the attendee count at the end.
 // So the calendar (and its legend) use even shorter labels: Claude -> C, Animation -> A.
 // Used ONLY by renderCalendar() + renderLegend(); everywhere else still uses shortName().
-const CAL_SHORTNAMES = { 'Master Claude: Agentic AI Masterclass': 'C L1', 'AI Animation Masterclass': 'A L1', 'F2F Master Claude - Agentic AI Masterclass': 'F2F C L1', 'F2F AI Animation Masterclass': 'F2F A L1', 'F2F AI Animation Automation': 'F2F A L2', 'F2F Master Claude - Build': 'F2F C L2', 'Claude Corporate Full Day': 'C Corp FD', 'Master Copilot: AI for Everyday Work': 'Copilot', 'Corp Class Half Day': 'Corp ½', 'Corp Class Full Day': 'Corp FD' };
+const CAL_SHORTNAMES = { 'Master Claude - Agentic AI Masterclass (Full Day)': 'Claude FD', 'Claude Sprint': 'C Sprint', 'AI Animation Masterclass (Full Day)': 'Anim FD', 'AI Animation Sprint': 'A Sprint', 'Master ChatGPT - Build Your Own AI Assistant': 'GPT FD', 'ChatGPT Sprint': 'GPT Sprint', 'Master Claude - Agentic AI Masterclass': 'C L1', 'Master Claude: Agentic AI Masterclass': 'C L1', 'AI Animation Masterclass': 'A L1', 'F2F Master Claude - Agentic AI Masterclass': 'F2F C L1', 'F2F AI Animation Masterclass': 'F2F A L1', 'F2F AI Animation Automation': 'F2F A L2', 'F2F Master Claude - Build': 'F2F C L2', 'Claude Corporate Full Day': 'C Corp FD', 'Master Copilot: AI for Everyday Work': 'Copilot', 'Corp Class Half Day': 'Corp ½', 'Corp Class Full Day': 'Corp FD' };
 const calName = (n) => CAL_SHORTNAMES[n] || (n.length > 10 ? n.slice(0, 9) + '…' : n);
 // Family = hue (Claude=magenta/violet, Animation=green/blue), tier = lightness (Masterclass lighter, Build/Automation darker), format = the hue split within a family.
 // Corp Class Half/Full Day cohorts are named after the class (e.g. "Master Copilot: AI for Legal
 // Work"), so their colour comes from the FAMILY name via cohortColor(), not from the cohort name.
-const COURSE_COLORS = { 'Corp Class Half Day': '#b45309', 'Corp Class Full Day': '#7c2d12', 'Master Claude: Agentic AI Masterclass': '#b83db8', 'F2F Master Claude - Agentic AI Masterclass': '#5e38a8', 'F2F Master Claude - Build': '#372163', 'AI Animation Masterclass': '#22872a', 'F2F AI Animation Masterclass': '#1b6da7', 'F2F AI Animation Automation': '#103f60', 'Claude Corporate Full Day': '#6d28d9', 'Master Copilot: AI for Everyday Work': '#0f766e' };
+const COURSE_COLORS = { 'Master Claude - Agentic AI Masterclass (Full Day)': '#5e38a8', 'Claude Sprint': '#b83db8', 'AI Animation Masterclass (Full Day)': '#1b6da7', 'AI Animation Sprint': '#22872a', 'Master ChatGPT - Build Your Own AI Assistant': '#9f1239', 'ChatGPT Sprint': '#e11d48', 'Master Claude - Agentic AI Masterclass': '#b83db8', 'Corp Class Half Day': '#b45309', 'Corp Class Full Day': '#7c2d12', 'Master Claude: Agentic AI Masterclass': '#b83db8', 'F2F Master Claude - Agentic AI Masterclass': '#5e38a8', 'F2F Master Claude - Build': '#372163', 'AI Animation Masterclass': '#22872a', 'F2F AI Animation Masterclass': '#1b6da7', 'F2F AI Animation Automation': '#103f60', 'Claude Corporate Full Day': '#6d28d9', 'Master Copilot: AI for Everyday Work': '#0f766e' };
 const cohortColor = (c) => { const f = families.find(x => x.id === c.family_id); return f && CORP_SLUGS.includes(f.slug) ? COURSE_COLORS[f.name] || courseColor(f.name) : courseColor(c.name); };
 // Calendar cells are too narrow for a corp class's own title — show the type (Corp ½ / Corp FD); the
 // hover title still has the full class name.
@@ -758,22 +762,31 @@ function renderCalendar() {
       if (i === 6) continue;
       const iso = isoOf(d);
       const out = d.getMonth() !== m;
-      // slotsOf(), not slotOf() — a full-day class lands in AM *and* PM, so it draws as one
-      // block covering both rows. Every 3h/3.5h class still resolves to a single slot.
-      const slots = [[], [], []];
-      (byDate[iso] || []).forEach(c => slotsOf(c.session_time).forEach(si => slots[si].push(c)));
+      // A full-day class starts in the morning and ends in the afternoon. It is drawn as ONE block
+      // across the AM and PM rows with no break (Andrew, 2026-12-07): on such a day those two rows
+      // merge into a single "AM / PM" row, and anything else that day lists under the block.
+      // Every 3h / 3.5h class still resolves to its own single row via slotsOf().
+      const spansDay = (t) => { const ss = slotsOf(t); return ss[0] === 0 && ss.includes(1); };
+      const slots = [[], [], []], fd = [];
+      (byDate[iso] || []).forEach(c => {
+        const ss = slotsOf(c.session_time);
+        if (spansDay(c.session_time)) { fd.push(c); ss.filter(si => si > 1).forEach(si => slots[si].push(c)); }
+        else ss.forEach(si => slots[si].push(c));
+      });
       const bslots = [[], [], []];
       const dow = d.getDay();
       blocks.filter(x => x.block_date === iso || (x.recur_weekly && x.block_date <= iso && new Date(x.block_date + 'T00:00:00').getDay() === dow)).forEach(x => slotsOf(x.session_time).forEach(si => bslots[si].push(x)));
-      const slotHtml = ['AM', 'PM', 'N'].map((lab, si) =>
-        `<div class="cal-slot"><span class="sl">${lab}</span><div class="evs" onclick="event.stopPropagation();calendarSlot(event,'${iso}','${['am','pm','n'][si]}')">` +
-        bslots[si].map(x =>
-          `<div class="cal-ev" style="background:${x.color || '#475569'}" title="${x.note || x.title}${x.session_time ? ' · ' + x.session_time : ''}" onclick="event.stopPropagation()">${x.title}</div>`
-        ).join('') +
-        slots[si].map(c => c.is_draft
-          ? `<div class="cal-ev draftev" title="DRAFT — ${c.name}${c.session_time ? ' · ' + c.session_time : ''}" onclick="event.stopPropagation();selectCohort('${c.id}')">✎ ${calLabel(c)}</div>`
-          : `<div class="cal-ev ${c.is_open ? '' : 'closed'}" style="background:${cohortColor(c)}" title="${c.name} · ${c.session_time || ''} · ${cohortCount(c.id)} confirmed — click to open it below, shift-click for the roster only" onclick="event.stopPropagation();calendarPick(event,'${c.id}')">${calLabel(c)} · ${cohortCount(c.id)}</div>`
-        ).join('') + '</div></div>').join('');
+      const blockEv = (x) => `<div class="cal-ev" style="background:${x.color || '#475569'}" title="${x.note || x.title}${x.session_time ? ' · ' + x.session_time : ''}" onclick="event.stopPropagation()">${x.title}</div>`;
+      const fdTime = (c, full) => full && c.session_time ? `<small>${c.session_time}</small>` : '';
+      const classEv = (c, full) => c.is_draft
+          ? `<div class="cal-ev draftev${full ? ' fdev' : ''}" title="DRAFT — ${c.name}${c.session_time ? ' · ' + c.session_time : ''}" onclick="event.stopPropagation();selectCohort('${c.id}')">✎ ${calLabel(c)}${fdTime(c, full)}</div>`
+          : `<div class="cal-ev ${c.is_open ? '' : 'closed'}${full ? ' fdev' : ''}" style="background:${cohortColor(c)}" title="${c.name} · ${c.session_time || ''} · ${cohortCount(c.id)} confirmed — click to open it below, shift-click for the roster only" onclick="event.stopPropagation();calendarPick(event,'${c.id}')">${calLabel(c)} · ${cohortCount(c.id)}${fdTime(c, full)}</div>`;
+      const slotRow = (lab, key, cls, inner) =>
+        `<div class="cal-slot${cls}"><span class="sl">${lab}</span><div class="evs" onclick="event.stopPropagation();calendarSlot(event,'${iso}','${key}')">${inner}</div></div>`;
+      const rowOf = (si) => slotRow(['AM', 'PM', 'N'][si], ['am', 'pm', 'n'][si], '', bslots[si].map(blockEv).join('') + slots[si].map(c => classEv(c, false)).join(''));
+      const slotHtml = fd.length
+        ? slotRow('AM<br>PM', 'am', ' fd', [...new Set([...bslots[0], ...bslots[1]])].map(blockEv).join('') + fd.map(c => classEv(c, true)).join('') + slots[0].concat(slots[1]).map(c => classEv(c, false)).join('')) + rowOf(2)
+        : [0, 1, 2].map(rowOf).join('');
       html += `<td class="${out ? 'out' : ''} ${iso < tod ? 'past' : ''} ${iso === tod ? 'today' : ''}" onclick="calendarSlot(event,'${iso}','am')"><span class="dnum">${d.getDate()}</span>${slotHtml}</td>`;
     }
     html += '</tr>';
@@ -797,10 +810,14 @@ const SLOT_TIMES_F2F    = { am: '9:00am – 12:30pm', pm: '1:30pm – 5:00pm', n
 // one time instead of AM/PM/Night. Because it crosses noon, slotsOf() draws it in both the AM
 // and PM calendar rows. Keep this table single-entry — the slot pickers read Object.keys(T).
 const SLOT_TIMES_FULLDAY = { fd: '9:00am – 5:00pm' };
+// Public full days (Andrew, 2026-12-07): every public full-day Masterclass is published as
+// 9:00am – 5:30pm, Master Copilot included. He may end earlier, never later. In-house full days
+// (corp-claude-fd, corp-full-day) keep the 9:00am – 5:00pm above. Single-entry, like the table above.
+const SLOT_TIMES_PUBLIC_FULLDAY = { fd: '9:00am – 5:30pm' };
 // Corp Class Half Day (2026-11-10, Andrew): a morning 9–12 OR an afternoon 2–5, three hours either
 // way, at the client's office. Two slots only — no night run.
 const SLOT_TIMES_CORP_HALF = { am: '9:00am – 12:00pm', pm: '2:00pm – 5:00pm' };
-const HOUSE_TIMES = [...Object.values(SLOT_TIMES_ONLINE), ...Object.values(SLOT_TIMES_F2F), ...Object.values(SLOT_TIMES_FULLDAY), ...Object.values(SLOT_TIMES_CORP_HALF)];
+const HOUSE_TIMES = [...Object.values(SLOT_TIMES_ONLINE), ...Object.values(SLOT_TIMES_F2F), ...Object.values(SLOT_TIMES_FULLDAY), ...Object.values(SLOT_TIMES_PUBLIC_FULLDAY), ...Object.values(SLOT_TIMES_CORP_HALF)];
 // F2F families are the ones whose slug starts f2f- (f2f-claude, f2f-build, f2f-animation…).
 // Anything else — including a blank course on a fresh form — is online.
 const isF2FFamily = (famId) => /^f2f-/.test((families.find(f => f.id === famId) || {}).slug || '');
@@ -809,7 +826,11 @@ const isF2FFamily = (famId) => /^f2f-/.test((families.find(f => f.id === famId) 
 // f2f-copilot (2026-09-17): the public Master Copilot day, 9:00am – 5:00pm — listed here so the
 // cohort form offers the one full-day time and the calendar draws it across AM and PM.
 // corp-full-day (2026-11-10): Corp Class Full Day, 9:00am – 5:00pm.
-const FULLDAY_SLUGS = ['corp-claude-fd', 'f2f-copilot', 'corp-full-day'];
+// Revamp 2026-12-08: the public line-up is full-day face-to-face Masterclasses (Claude, AI Animation,
+// ChatGPT, Copilot) plus 3-hour online Sprints. The three new full-day types join the list; the
+// Sprints are ordinary online classes and need no entry.
+const FULLDAY_SLUGS = ['corp-claude-fd', 'f2f-copilot', 'corp-full-day', 'f2f-claude-fd', 'f2f-animation-fd', 'f2f-chatgpt-fd'];
+const PUBLIC_FULLDAY_SLUGS = ['f2f-copilot', 'f2f-claude-fd', 'f2f-animation-fd', 'f2f-chatgpt-fd'];
 const HALFDAY_SLUGS = ['corp-half-day'];
 const famSlug = (famId) => (families.find(f => f.id === famId) || {}).slug || '';
 const isFullDayFamily = (famId) => FULLDAY_SLUGS.includes(famSlug(famId));
@@ -817,7 +838,7 @@ const isHalfDayFamily = (famId) => HALFDAY_SLUGS.includes(famSlug(famId));
 // The two generic corporate course types: each cohort has its own title and venue.
 const CORP_SLUGS = ['corp-half-day', 'corp-full-day'];
 const isCorpFamily = (famId) => CORP_SLUGS.includes(famSlug(famId));
-const slotTimesFor = (famId) => isFullDayFamily(famId) ? SLOT_TIMES_FULLDAY : isHalfDayFamily(famId) ? SLOT_TIMES_CORP_HALF : isF2FFamily(famId) ? SLOT_TIMES_F2F : SLOT_TIMES_ONLINE;
+const slotTimesFor = (famId) => PUBLIC_FULLDAY_SLUGS.includes(famSlug(famId)) ? SLOT_TIMES_PUBLIC_FULLDAY : isFullDayFamily(famId) ? SLOT_TIMES_FULLDAY : isHalfDayFamily(famId) ? SLOT_TIMES_CORP_HALF : isF2FFamily(famId) ? SLOT_TIMES_F2F : SLOT_TIMES_ONLINE;
 // A slot table may hold three entries (online/F2F) or one (full day) — never index it with .am.
 const firstTime = (T) => T[Object.keys(T)[0]];
 // The cohort form's time is a fixed three-way choice, and WHICH three depends on the course.
