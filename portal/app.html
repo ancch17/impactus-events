@@ -1492,15 +1492,16 @@ const isBooked = (c) => !!c && bookedIds.has(c.id);
 // REVAMP 2026-12-08 (Andrew, decided 2026-12-07): each course is a full-day face-to-face
 // Masterclass plus a 3-hour live online Sprint (the Sprint is the first part of the full day).
 // "L1 / L2" is gone; Build and Automation are no longer separate classes. Blurbs are Andrew's
-// approved card wording (PUBLIC-FACTS.md §0.3). `mini` is the label the calendar uses on a phone,
-// where a cell is about eight characters wide. The six retired course types stay registered in
+// approved card wording (PUBLIC-FACTS.md §0.3). `cal` is the label on a calendar chip and `mini` its
+// phone version (a phone cell is about eight characters wide). The 3-hour classes read "… Online" on
+// the calendar (Andrew, 2026-12-08): at a glance a student needs the course and the format. The six retired course types stay registered in
 // LEVELS below, outside LEVEL_ORDER, so past bookings keep a label but get no chip in the key.
 const LEVEL_ORDER = [
   { key: 'cfd', short: 'Claude Masterclass', mini: 'Claude', color: '#4c1d95', group: 'Claude',
     name: 'Master Claude – Agentic AI Masterclass',
     url: 'https://events.impactuslearning.com/claudemasterclass/',
     blurb: 'Best for full understanding. Fundamentals in the morning, then you build an agentic workflow for your own work. You leave with a solution to your problem.' },
-  { key: 'csp', short: 'Claude Sprint', mini: 'Claude Sprint', color: '#7c3aed', group: 'Claude',
+  { key: 'csp', short: 'Claude Sprint', cal: 'Claude Online', mini: 'Claude Online', color: '#7c3aed', group: 'Claude',
     name: 'Claude Sprint',
     url: 'https://events.impactuslearning.com/claudemasterclass/',
     blurb: 'Best for a fast start. The fundamentals in three hours, live online, wherever you are. It is the first part of the Masterclass.' },
@@ -1508,7 +1509,7 @@ const LEVEL_ORDER = [
     name: 'AI Animation Masterclass',
     url: 'https://events.impactuslearning.com/animation/',
     blurb: 'Best for full understanding. You script, direct and animate your scenes with agentic AI in the morning, then add AI music and edit your video in the afternoon. You leave with your own video, made for your purpose.' },
-  { key: 'asp', short: 'Animation Sprint', mini: 'Anim Sprint', color: '#c8901a', group: 'Animation',
+  { key: 'asp', short: 'Animation Sprint', cal: 'Animation Online', mini: 'Anim Online', color: '#c8901a', group: 'Animation',
     name: 'AI Animation Sprint',
     url: 'https://events.impactuslearning.com/animation/',
     blurb: 'Best for a fast start. Direct your first AI video in three hours, live online, wherever you are. It is the first part of the Masterclass.' },
@@ -1522,7 +1523,7 @@ const LEVEL_ORDER = [
     name: 'Master ChatGPT – Build Your Own AI Assistant',
     url: null,
     blurb: 'Best for full understanding. Fundamentals and ChatGPT\'s most powerful features in the morning, then you build your own AI assistant in the afternoon. You leave with an assistant that fits your work.' },
-  { key: 'gsp', short: 'ChatGPT Sprint', mini: 'GPT Sprint', color: '#2563eb', group: 'ChatGPT',
+  { key: 'gsp', short: 'ChatGPT Sprint', cal: 'ChatGPT Online', mini: 'GPT Online', color: '#2563eb', group: 'ChatGPT',
     name: 'ChatGPT Sprint',
     url: null,
     blurb: 'Best for a fast start. The fundamentals in three hours, live online, wherever you are. It is the first part of the Masterclass.' },
@@ -1536,7 +1537,7 @@ const LEVELS = {};
  ['f2f-copilot', 'cp', true],
  ['f2f-chatgpt-fd', 'gfd', true], ['chatgpt-sprint', 'gsp', false]].forEach(([slug, key, f2f]) => {
   const l = LEVEL_BY_KEY[key];
-  LEVELS[slug] = { key, short: l.short, mini: l.mini || l.short, title: l.name, color: l.color, f2f };
+  LEVELS[slug] = { key, short: l.short, cal: l.cal || l.short, mini: l.mini || l.short, title: l.name, color: l.color, f2f };
 });
 // Course types retired by the 2026-12-08 revamp. Kept here ONLY so a past booking, or a class
 // still open during the changeover, reads by its own name. Not in LEVEL_ORDER: no chip in the
@@ -1732,7 +1733,7 @@ function renderCalendar() {
           const tip = `${esc(L.title)} · ${fdate(c.cohort_date)}${c.session_time ? ' · ' + esc(c.session_time) : ''}`;
           const tag = L.f2f ? '<span class="evf2f">F2F</span><wbr>' : '';   // <wbr>: the label may wrap after the tag, never mid-word
           const cls = full ? ' fdev' : '';
-          const nm = `<span class="lb-f">${L.short}</span><span class="lb-m">${L.mini || L.short}</span>`;
+          const nm = `<span class="lb-f">${L.cal || L.short}</span><span class="lb-m">${L.mini || L.short}</span>`;
           const lab = (sfx) => full ? `<span>${tag}${nm}${sfx}</span><span class="fdt">Full day</span>` : `${tag}${nm}${sfx}`;
           if (isBooked(c)) {
             return `<span class="scal-ev booked${cls}" title="${tip} · You're booked">${lab(' · Booked ✓')}</span>`;
