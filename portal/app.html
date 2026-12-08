@@ -1587,7 +1587,7 @@ function slotOf(t) {
   return h < 12 ? 0 : h < 18 ? 1 : 2;
 }
 // Which calendar ROWS a session occupies — the admin calendar's slotsOf(), copied so both
-// calendars agree. A 3-hour class sits in one row; a full day (9:00am – 5:30pm) starts in AM and
+// calendars agree. A 3-hour class sits in one row; a full day (9:00am – 6:00pm) starts in AM and
 // ends in PM. The end time is nudged back 31 minutes so a class ending at 12:00pm or 12:30pm is
 // still an AM class.
 function slotsOf(t) {

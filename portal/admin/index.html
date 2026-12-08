@@ -810,10 +810,11 @@ const SLOT_TIMES_F2F    = { am: '9:00am – 12:30pm', pm: '1:30pm – 5:00pm', n
 // one time instead of AM/PM/Night. Because it crosses noon, slotsOf() draws it in both the AM
 // and PM calendar rows. Keep this table single-entry — the slot pickers read Object.keys(T).
 const SLOT_TIMES_FULLDAY = { fd: '9:00am – 5:00pm' };
-// Public full days (Andrew, 2026-12-07): every public full-day Masterclass is published as
-// 9:00am – 5:30pm, Master Copilot included. He may end earlier, never later. In-house full days
+// Public full days (Andrew, 2026-12-08 16:18; was 9:00am – 5:30pm since 2026-12-07): every public
+// full-day Masterclass is published as 9:00am – 6:00pm, Master Copilot included, at S$480 (the price
+// lives in course_families.default_price_sgd). He may end earlier, never later. In-house full days
 // (corp-claude-fd, corp-full-day) keep the 9:00am – 5:00pm above. Single-entry, like the table above.
-const SLOT_TIMES_PUBLIC_FULLDAY = { fd: '9:00am – 5:30pm' };
+const SLOT_TIMES_PUBLIC_FULLDAY = { fd: '9:00am – 6:00pm' };
 // Corp Class Half Day (2026-11-10, Andrew): a morning 9–12 OR an afternoon 2–5, three hours either
 // way, at the client's office. Two slots only — no night run.
 const SLOT_TIMES_CORP_HALF = { am: '9:00am – 12:00pm', pm: '2:00pm – 5:00pm' };
