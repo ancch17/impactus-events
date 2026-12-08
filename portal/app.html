@@ -85,6 +85,7 @@
   .lg-item { display:flex; align-items:center; gap:5px; font-weight:600; }
   .lg-dot { width:10px; height:10px; border-radius:3px; flex:none; }
   .lg-f2f { background:#d32020; color:#fff; font-size:9.5px; font-weight:800; letter-spacing:.4px; padding:1px 5px; border-radius:4px; }
+  .lg-f2f.lg-3h { background:#475569; }
   /* Course key. Someone arriving on a referral link has never seen these names before,
      so each chip opens a plain-English description right under the row. */
   .lg-lead { font-size:10px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:#8b93a1; margin-right:2px; }
@@ -185,6 +186,12 @@
              padding:2px 4px; border-radius:4px; margin-bottom:2px; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .scal-ev:hover { filter:brightness(1.12); }
   .evf2f { background:rgba(255,255,255,.28); border-radius:3px; padding:0 3px; margin-right:3px; font-size:8px; }
+  .scal-ev.tg { display:flex; flex-direction:column; gap:1px; white-space:normal; }   /* 3-hour class: name, then a small "Online" line, like a full day's "Full day" */
+  /* Full-day class (2026-12-08): ONE block across the AM and PM rows, no break between them. */
+  .scal-slot.fd .sl { line-height:15px; padding-top:1px; }
+  .scal-ev.fdev { min-height:30px; display:flex; flex-direction:column; justify-content:center; gap:1px; white-space:normal; }
+  .scal-ev .fdt { font-size:8px; font-weight:600; opacity:.9; }
+  .lb-m { display:none; }
   .ag-row { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:#fff; border:1px solid var(--line);
             border-radius:10px; padding:9px 11px; margin-bottom:7px; cursor:pointer; }
   .ag-row:hover { border-color:#c9cfda; box-shadow:0 2px 8px rgba(16,26,45,.07); }
@@ -271,6 +278,10 @@
     table.scal td { height:auto; min-height:46px; padding:2px; }
     .scal-slot .sl { display:none; }
     .scal-ev { font-size:8.5px; }
+    /* Phone calendar: a cell is too narrow for "Claude Masterclass", so show the compact label and let it wrap. */
+    .scal-ev { white-space:normal; overflow-wrap:break-word; }
+    .lb-f { display:none; }
+    .lb-m { display:inline; }
     .ccard-top { flex-direction:column; }
     .ccard-price { text-align:left; }
   }
@@ -1480,41 +1491,69 @@ const isBooked = (c) => !!c && bookedIds.has(c.id);
 // LEVEL_ORDER is the SINGLE source of a level's short label, full name, colour and blurb.
 // The LEVELS slug→level map is built from it below, so a rename is a one-line edit here.
 // `url` is the public course site; null = no site yet, the panel says so instead of linking.
+// REVAMP 2026-12-08 (Andrew, decided 2026-12-07): each course is a full-day face-to-face
+// Masterclass plus a 3-hour live online Fundamentals class (the first part of the full day).
+// "L1 / L2" is gone; Build and Automation are no longer separate classes. Blurbs are Andrew's
+// approved card wording (PUBLIC-FACTS.md §0.3). `cal` is the label on a calendar chip (defaults to `short`) and
+// `mini` its phone version (a phone cell is about eight characters wide, so "Fundamentals" cannot fit).
+// The 3-hour class is named "… Fundamentals" with a small "Online" line under it (`sub`), the same shape
+// as a full day's name + "Full day" (Andrew, 2026-12-08). Its working name was "Sprint": the slugs and
+// keys (`claude-sprint`, `csp`) keep that word and are never shown.
+// `tag` is a small pill in front of that label, drawn exactly like the F2F pill: "3HRS" on the 3-hour
+// classes, so the chip says how long the class is as well as where it runs. The six retired course types stay registered in
+// LEVELS below, outside LEVEL_ORDER, so past bookings keep a label but get no chip in the key.
 const LEVEL_ORDER = [
-  { key: 'c1', short: 'Claude L1', color: '#7c3aed', group: 'Claude',
-    name: 'Master Claude – Agentic AI Masterclass L1',
+  { key: 'cfd', short: 'Claude Masterclass', mini: 'Claude', color: '#4c1d95', group: 'Claude',
+    name: 'Master Claude – Agentic AI Masterclass',
     url: 'https://events.impactuslearning.com/claudemasterclass/',
-    blurb: 'Start here. No theory — everything you need to know about Claude, distilled into hands-on practice: the platform itself, projects, connectors, skills, and automated workflows you build live in class and put to work the very next day.' },
-  { key: 'c2', short: 'Claude L2', color: '#4c1d95', group: 'Claude',
-    name: 'Claude Masterclass – Build L2',
-    url: 'https://events.impactuslearning.com/claudebuild/',
-    blurb: 'L1 showed you the tools; L2 is the room where you build the actual thing — your website, your booking system, your customer database, your app. Not a demo: yours, working, before you leave. In person only, because building needs someone at your shoulder.' },
-  { key: 'a1', short: 'Animation L1', color: '#c8901a', group: 'Animation',
-    name: 'AI Animation Masterclass L1',
+    blurb: 'Best for full understanding. Fundamentals in the morning, then you build an agentic workflow for your own work. You leave with a solution to your problem.' },
+  { key: 'csp', short: 'Claude Fundamentals', mini: 'Claude', tag: '3HRS', sub: 'Online', fmt: '3 hours · live online', color: '#7c3aed', group: 'Claude',
+    name: 'Claude Fundamentals',
+    url: 'https://events.impactuslearning.com/claudemasterclass/',
+    blurb: 'Best for a fast start. The fundamentals in three hours, live online, wherever you are. It is the first part of the Masterclass.' },
+  { key: 'afd', short: 'Animation Masterclass', mini: 'Anim', color: '#8a5024', group: 'Animation',
+    name: 'AI Animation Masterclass',
     url: 'https://events.impactuslearning.com/animation/',
-    blurb: 'Make AI animation from nothing: cinematic shots from a text prompt with Google Flow, original soundtracks in seconds with Suno, and CapCut to cut it all together. No video or design experience needed.' },
-  { key: 'a2', short: 'Animation L2', color: '#8a5024', group: 'Animation',
-    name: 'AI Animation AUTOMATION L2',
-    url: 'https://events.impactuslearning.com/animationautomation/',
-    blurb: 'The production line. Claude runs about 90% of it — reference sheets, script, shots, voice, music, edit and posting — so you get a character who stays the same across a hundred shots, not just the first one. Animation L1 first.' },
-  // Master Copilot (2026-09-17): a full-day, in-person Microsoft 365 Copilot course — its own
-  // track, not a level of the Claude or Animation ladders. Short label "Copilot" (Andrew: not "Cop" — there is room).
-  // The course page (/copilot/) shipped in the same repo on 2026-09-17.
+    blurb: 'Best for full understanding. You script, direct and animate your scenes with agentic AI in the morning, then add AI music and edit your video in the afternoon. You leave with your own video, made for your purpose.' },
+  { key: 'asp', short: 'Animation Fundamentals', mini: 'Anim', tag: '3HRS', sub: 'Online', fmt: '3 hours · live online', color: '#c8901a', group: 'Animation',
+    name: 'AI Animation Fundamentals',
+    url: 'https://events.impactuslearning.com/animation/',
+    blurb: 'Best for a fast start. Direct your first AI video in three hours, live online, wherever you are. It is the first part of the Masterclass.' },
+  // Master Copilot (2026-09-17): full day, in person, its own track. No 3-hour Copilot class.
   { key: 'cp', short: 'Copilot', color: '#0f766e', group: 'Copilot',
     name: 'Master Copilot: AI for Everyday Work',
     url: 'https://events.impactuslearning.com/copilot/',
     blurb: 'AI literacy and everyday productivity with Microsoft 365 Copilot — the AI already inside your Word, Excel, Outlook and Teams. Copilot only: no new tools, no data exposure, no added cost. One full day, in person, practised on your own everyday work.' },
+  // ChatGPT (new with the revamp). No course page yet, so url is null ("Course page coming soon").
+  { key: 'gfd', short: 'ChatGPT Masterclass', mini: 'ChatGPT', color: '#1e3a8a', group: 'ChatGPT',
+    name: 'Master ChatGPT – Build Your Own AI Assistant',
+    url: null,
+    blurb: 'Best for full understanding. Fundamentals and ChatGPT\'s most powerful features in the morning, then you build your own AI assistant in the afternoon. You leave with an assistant that fits your work.' },
+  { key: 'gsp', short: 'ChatGPT Fundamentals', mini: 'ChatGPT', tag: '3HRS', sub: 'Online', fmt: '3 hours · live online', color: '#2563eb', group: 'ChatGPT',
+    name: 'ChatGPT Fundamentals',
+    url: null,
+    blurb: 'Best for a fast start. The fundamentals in three hours, live online, wherever you are. It is the first part of the Masterclass.' },
 ];
 const LEVEL_BY_KEY = Object.fromEntries(LEVEL_ORDER.map(l => [l.key, l]));
 
 // slug → { key, short, title, color, f2f } — same shape every caller already expects.
 const LEVELS = {};
-[['claude', 'c1', false], ['f2f-claude', 'c1', true], ['f2f-build', 'c2', true],
- ['animation', 'a1', false], ['f2f-animation', 'a1', true],
- ['f2f-automation', 'a2', true], ['f2f-copilot', 'cp', true]].forEach(([slug, key, f2f]) => {
+[['f2f-claude-fd', 'cfd', true], ['claude-sprint', 'csp', false],
+ ['f2f-animation-fd', 'afd', true], ['animation-sprint', 'asp', false],
+ ['f2f-copilot', 'cp', true],
+ ['f2f-chatgpt-fd', 'gfd', true], ['chatgpt-sprint', 'gsp', false]].forEach(([slug, key, f2f]) => {
   const l = LEVEL_BY_KEY[key];
-  LEVELS[slug] = { key, short: l.short, title: l.name, color: l.color, f2f };
+  LEVELS[slug] = { key, short: l.short, cal: l.cal || l.short, mini: l.mini || l.short, tag: l.tag || '', sub: l.sub || '', title: l.name, color: l.color, f2f };
 });
+// Course types retired by the 2026-12-08 revamp. Kept here ONLY so a past booking, or a class
+// still open during the changeover, reads by its own name. Not in LEVEL_ORDER: no chip in the
+// course key and no entry in the filter. Never delete these or the families behind them.
+LEVELS['claude']         = { key: 'old-c1', short: 'Claude Masterclass', title: 'Master Claude – Agentic AI Masterclass', color: '#7c3aed', f2f: false };
+LEVELS['f2f-claude']     = { key: 'old-c1', short: 'Claude Masterclass', title: 'Master Claude – Agentic AI Masterclass', color: '#7c3aed', f2f: true };
+LEVELS['f2f-build']      = { key: 'old-c2', short: 'Claude Build', title: 'Claude Masterclass – Build', color: '#4c1d95', f2f: true };
+LEVELS['animation']      = { key: 'old-a1', short: 'Animation Masterclass', title: 'AI Animation Masterclass', color: '#c8901a', f2f: false };
+LEVELS['f2f-animation']  = { key: 'old-a1', short: 'Animation Masterclass', title: 'AI Animation Masterclass', color: '#c8901a', f2f: true };
+LEVELS['f2f-automation'] = { key: 'old-a2', short: 'Animation Automation', title: 'AI Animation – Automation', color: '#8a5024', f2f: true };
 // PERMANENT test fixture (Andrew, 2026-07-30): the test-class family stays forever — even when
 // the gate is public — and is labelled "Test Class" on the calendar/cards ON PURPOSE, so nobody
 // books it by accident. Registered here in LEVELS only, NOT in LEVEL_ORDER, so it never gets a
@@ -1547,6 +1586,24 @@ function slotOf(t) {
   if (m[3].toLowerCase() === 'pm') h += 12;
   return h < 12 ? 0 : h < 18 ? 1 : 2;
 }
+// Which calendar ROWS a session occupies — the admin calendar's slotsOf(), copied so both
+// calendars agree. A 3-hour class sits in one row; a full day (9:00am – 5:30pm) starts in AM and
+// ends in PM. The end time is nudged back 31 minutes so a class ending at 12:00pm or 12:30pm is
+// still an AM class.
+function slotsOf(t) {
+  const s = slotOf(t);
+  const all = String(t || '').match(/\d{1,2}(?::\d{2})?\s*(?:am|pm)/gi);
+  if (!all || all.length < 2) return [s];
+  const m = all[all.length - 1].match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i);
+  let h = parseInt(m[1], 10) % 12;
+  if (m[3].toLowerCase() === 'pm') h += 12;
+  const end = h * 60 + (parseInt(m[2], 10) || 0) - 31;
+  const e = end < 720 ? 0 : end < 1080 ? 1 : 2;
+  const out = [];
+  for (let i = s; i <= Math.max(s, e); i++) out.push(i);
+  return out;
+}
+const spansDay = (t) => { const ss = slotsOf(t); return ss[0] === 0 && ss.includes(1); };
 const inFilter = (c) => !calFilter || lvlOf(c.family_slug).key === calFilter;
 const earnOn = (price) => Math.round(Number(price) * 0.10);
 // "As quoted" corporate pricing (2026-08-16): the family has no default price, so
@@ -1606,8 +1663,8 @@ function buildFilter() {
 }
 
 // The course key. EVERY level shows, always — even one with no open date — because a
-// student arriving straight from a referral link has no idea what "Claude L1" means and
-// the ladder (L1 → L2, both tracks) is half the message. Each chip opens a description
+// student arriving straight from a referral link has no idea what "Claude Fundamentals" means and
+// the pair (full-day Masterclass, 3-hour Fundamentals) is half the message. Each chip opens a description
 // panel immediately below the row, with a link out to that course's own website.
 let openLevel = null;
 
@@ -1616,7 +1673,8 @@ function renderLegend() {
     LEVEL_ORDER.map(l =>
       `<button type="button" class="lg-item" data-lvl="${l.key}" aria-expanded="false" aria-controls="lginfo"
         ><span class="lg-dot" style="background:${l.color}"></span>${esc(l.short)}<span class="lg-q">?</span></button>`).join('') +
-    `<span class="lg-item"><span class="lg-f2f">F2F</span>in person</span>`;
+    `<span class="lg-item"><span class="lg-f2f">F2F</span>in person</span>` +
+    `<span class="lg-item"><span class="lg-f2f lg-3h">3HRS</span>live online</span>`;
   document.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => toggleLevelInfo(b.dataset.lvl));
   renderLevelInfo();
 }
@@ -1641,7 +1699,7 @@ function renderLevelInfo() {
   box.style.setProperty('--lvl', l.color);
   box.innerHTML = `
     <div class="lgi-top">
-      <div class="lgi-name">${esc(l.short)} · ${esc(l.name)}</div>
+      <div class="lgi-name">${l.fmt ? `${esc(l.name)} · ${esc(l.fmt)}` : `${esc(l.short)} · ${esc(l.name)}`}</div>
       <button type="button" class="lgi-x" id="lgiclose" aria-label="Close">×</button>
     </div>
     <div class="lgi-body">${esc(l.blurb)}</div>
@@ -1672,24 +1730,32 @@ function renderCalendar() {
       if (i === 6) continue;                                 // Mon–Sat only
       const iso = isoOf(d);
       const out = d.getMonth() !== m;
-      const slots = [[], [], []];
-      (byDate[iso] || []).forEach(c => slots[slotOf(c.session_time)].push(c));
-      const any = slots.some(s => s.length);
-      const slotHtml = ['AM', 'PM', 'N'].map((lab, si) =>
-        `<div class="scal-slot"><span class="sl">${slots[si].length ? lab : ''}</span><div class="evs">` +
-        slots[si].map(c => {
+      // A full-day class is ONE block across the AM and PM rows, no break (Andrew, 2026-12-07):
+      // on such a day the two rows merge into a single "AM / PM" row, like the admin calendar.
+      const slots = [[], [], []], fd = [];
+      (byDate[iso] || []).forEach(c => spansDay(c.session_time) ? fd.push(c) : slots[slotOf(c.session_time)].push(c));
+      const any = fd.length > 0 || slots.some(s => s.length);
+      const evOf = (c, full) => {
           const L = lvlOf(c.family_slug);
           const tip = `${esc(L.title)} · ${fdate(c.cohort_date)}${c.session_time ? ' · ' + esc(c.session_time) : ''}`;
+          const tag = L.f2f ? '<span class="evf2f">F2F</span><wbr>' : L.tag ? `<span class="evf2f">${L.tag}</span><wbr>` : '';   // <wbr>: the label may wrap after the tag, never mid-word
+          const small = full ? 'Full day' : (L.sub || '');   // the small line under the name
+          const cls = full ? ' fdev' : (small ? ' tg' : '');
+          const nm = `<span class="lb-f">${L.cal || L.short}</span><span class="lb-m">${L.mini || L.short}</span>`;
+          const lab = (sfx) => small ? `<span>${tag}${nm}${sfx}</span><span class="fdt">${small}</span>` : `${tag}${nm}${sfx}`;
           if (isBooked(c)) {
-            return `<span class="scal-ev booked" title="${tip} · You're booked">${L.f2f ? '<span class="evf2f">F2F</span>' : ''}${L.short} · Booked ✓</span>`;
+            return `<span class="scal-ev booked${cls}" title="${tip} · You're booked">${lab(' · Booked ✓')}</span>`;
           }
           if (c.is_full) {
-            return `<span class="scal-ev full" title="${tip} · Closed">${L.f2f ? '<span class="evf2f">F2F</span>' : ''}${L.short} · Closed</span>`;
+            return `<span class="scal-ev full${cls}" title="${tip} · Closed">${lab(' · Closed')}</span>`;
           }
-          return `<button type="button" class="scal-ev" style="background:${L.color}" data-pick="${c.id}"
-            title="${tip} · ${priceTag(c)}">
-            ${L.f2f ? '<span class="evf2f">F2F</span>' : ''}${L.short}</button>`;
-        }).join('') + '</div></div>').join('');
+          return `<button type="button" class="scal-ev${cls}" style="background:${L.color}" data-pick="${c.id}"
+            title="${tip} · ${priceTag(c)}">${lab('')}</button>`;
+      };
+      const slotRow = (lab, cls, evs) => `<div class="scal-slot${cls}"><span class="sl">${evs.length ? lab : ''}</span><div class="evs">${evs.join('')}</div></div>`;
+      const slotHtml = fd.length
+        ? slotRow('AM<br>PM', ' fd', fd.map(c => evOf(c, true)).concat(slots[0].concat(slots[1]).map(c => evOf(c, false)))) + slotRow('N', '', slots[2].map(c => evOf(c, false)))
+        : ['AM', 'PM', 'N'].map((lab, si) => slotRow(lab, '', slots[si].map(c => evOf(c, false)))).join('');
       html += `<td class="${out ? 'out' : ''}${iso < tod ? ' past' : ''}${iso === tod ? ' today' : ''}${any ? ' has' : ''}"><span class="dnum">${d.getDate()}</span>${slotHtml}</td>`;
     }
     html += '</tr>';
