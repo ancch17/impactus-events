@@ -196,10 +196,10 @@ function show(id) { ['view-login','view-app','view-noauth'].forEach(v => $(v).cl
 const FAM_LABEL = {
   'claude': 'Claude L1 · Online', 'f2f-claude': 'Claude L1 · F2F', 'f2f-build': 'Claude L2 Build · F2F',
   'animation': 'Animation L1 · Online', 'f2f-animation': 'Animation L1 · F2F', 'f2f-automation': 'Animation L2 Automation · F2F',
-  // Revamp 2026-12-08: full-day Masterclasses and 3-hour online Sprints.
-  'f2f-claude-fd': 'Claude · Full day', 'claude-sprint': 'Claude Sprint · Online',
-  'f2f-animation-fd': 'Animation · Full day', 'animation-sprint': 'Animation Sprint · Online',
-  'f2f-chatgpt-fd': 'ChatGPT · Full day', 'chatgpt-sprint': 'ChatGPT Sprint · Online',
+  // Revamp 2026-12-08: full-day Masterclasses and 3-hour online Fundamentals classes (slugs keep the working name "sprint").
+  'f2f-claude-fd': 'Claude · Full day', 'claude-sprint': 'Claude Fundamentals · Online',
+  'f2f-animation-fd': 'Animation · Full day', 'animation-sprint': 'Animation Fundamentals · Online',
+  'f2f-chatgpt-fd': 'ChatGPT · Full day', 'chatgpt-sprint': 'ChatGPT Fundamentals · Online',
   'test-class': 'Test Class',
 };
 const famLabel = (f) => FAM_LABEL[f.slug] || f.name;
