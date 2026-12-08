@@ -738,12 +738,38 @@ const cohortColor = (c) => { const f = families.find(x => x.id === c.family_id);
 // hover title still has the full class name.
 const calLabel = (c) => { const f = families.find(x => x.id === c.family_id); return calName(f && CORP_SLUGS.includes(f.slug) ? f.name : c.name); };
 function courseColor(n) { if (COURSE_COLORS[n]) return COURSE_COLORS[n]; let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h},52%,38%)`; }
+// Legend order (Andrew, 9 Dec 2026): the current course types first, in his order, then the retired
+// types under "Legacy:". The old families stay in COURSE_COLORS because past classes still use them.
+// A colour key in neither list (a course type added later) is shown at the end of the current group,
+// so it never drops out of the legend. From January 2027 the Legacy group is hidden (Andrew, 9 Dec
+// 2026: "From Jan 2027 can you not show legacy"); it shows for 2026 and earlier months. The legend
+// follows the month on screen, so renderCalendar() redraws it.
+// The two course dropdowns (Add a cohort form, Plan a class) use the same order via familyOptions().
+const LEGEND_CURRENT = ['Master Claude - Agentic AI Masterclass (Full Day)', 'Claude Fundamentals', 'AI Animation Masterclass (Full Day)', 'AI Animation Fundamentals', 'Master ChatGPT - Build Your Own AI Assistant', 'ChatGPT Fundamentals', 'Master Copilot: AI for Everyday Work', 'Corp Class Full Day', 'Corp Class Half Day'];
+const LEGEND_LEGACY = ['Master Claude - Agentic AI Masterclass', 'Master Claude: Agentic AI Masterclass', 'F2F Master Claude - Agentic AI Masterclass', 'F2F Master Claude - Build', 'AI Animation Masterclass', 'F2F AI Animation Masterclass', 'F2F AI Animation Automation', 'Claude Corporate Full Day'];
 function renderLegend() {
-  $('cal-legend').innerHTML = Object.keys(COURSE_COLORS).map(full => `
+  const item = (full) => `
     <span style="display:flex;align-items:center;gap:5px;font-size:11px">
-      <span style="width:10px;height:10px;border-radius:3px;background:${COURSE_COLORS[full]};flex:none"></span>
+      <span style="width:10px;height:10px;border-radius:3px;background:${courseColor(full)};flex:none"></span>
       <strong>${calName(full)}</strong><span class="muted">— ${full}</span>
-    </span>`).join('');
+    </span>`;
+  const unlisted = Object.keys(COURSE_COLORS).filter(n => !LEGEND_CURRENT.includes(n) && !LEGEND_LEGACY.includes(n));
+  const showLegacy = calMonth < new Date(2027, 0, 1);
+  $('cal-legend').innerHTML = [...LEGEND_CURRENT, ...unlisted].map(item).join('')
+    + (showLegacy ? `<span style="flex-basis:100%;font-size:11px;font-weight:700;margin-top:4px">Legacy:</span>`
+      + LEGEND_LEGACY.map(item).join('') : '');
+}
+// <option>s for a course dropdown, in the legend's order: current types, then any other family
+// (Test Class, or a type added later) in sort_order, then the retired types under a "Legacy" heading.
+// Keeps the legacy types: editing a past class must still be able to show its course.
+function familyOptions(list, label) {
+  const rank = (f) => { const i = LEGEND_CURRENT.indexOf(f.name); return i < 0 ? LEGEND_CURRENT.length : i; };
+  const legacy = list.filter(f => LEGEND_LEGACY.includes(f.name))
+    .sort((a, b) => LEGEND_LEGACY.indexOf(a.name) - LEGEND_LEGACY.indexOf(b.name));
+  const rest = list.filter(f => !LEGEND_LEGACY.includes(f.name))
+    .map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
+  const opt = (f) => `<option value="${f.id}">${label(f)}</option>`;
+  return rest.map(opt).join('') + (legacy.length ? `<optgroup label="Legacy">${legacy.map(opt).join('')}</optgroup>` : '');
 }
 function renderCalendar() {
   $('cal-label').textContent = calMonth.toLocaleDateString('en-SG', { month: 'long', year: 'numeric' });
@@ -792,6 +818,7 @@ function renderCalendar() {
     html += '</tr>';
   }
   $('calendar').innerHTML = html + '</tbody></table>';
+  renderLegend();   // the Legacy group depends on the month shown (hidden from Jan 2027)
 }
 $('cal-print').onclick = () => window.print();
 $('cal-prev').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderCalendar(); };
@@ -892,8 +919,7 @@ function renderPlanSlots() {
 }
 window.planSlot = function (iso, slot) {
   $('plan-date').value = iso;
-  $('plan-family').innerHTML = '<option value="">— choose a course —</option>' + families.filter(f => f.status === 'active').map(f =>
-    `<option value="${f.id}">${f.name}</option>`).join('');
+  $('plan-family').innerHTML = '<option value="">— choose a course —</option>' + familyOptions(families.filter(f => f.status === 'active'), f => f.name);
   $('plan-slot').value = slot || 'am';
   renderPlanSlots();
   $('plan-price').value = '';
@@ -2041,8 +2067,8 @@ function renderForm() {
   // blanks itself mid-edit and the next "Save cohort" fails with "Pick a course".
   const keep = $('f-family').value;
   // Cohorts must belong to a course family, or they won't show on the student portal.
-  $('f-family').innerHTML = '<option value="">— choose a course —</option>' + families.map(f =>
-    `<option value="${f.id}">${f.name}${f.status !== 'active' ? ' (' + f.status + ')' : ''}</option>`).join('');
+  $('f-family').innerHTML = '<option value="">— choose a course —</option>' + familyOptions(families,
+    f => `${f.name}${f.status !== 'active' ? ' (' + f.status + ')' : ''}`);
   if (keep) $('f-family').value = keep;
   $('f-family').onchange = () => {
     const f = families.find(x => x.id === $('f-family').value);
