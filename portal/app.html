@@ -1492,7 +1492,7 @@ const isBooked = (c) => !!c && bookedIds.has(c.id);
 // The LEVELS slug→level map is built from it below, so a rename is a one-line edit here.
 // `url` is the public course site; null = no site yet, the panel says so instead of linking.
 // REVAMP 2026-12-08 (Andrew, decided 2026-12-07): each course is a full-day face-to-face
-// Masterclass plus a 3-hour live online Sprint (the Sprint is the first part of the full day).
+// Masterclass plus a 3-hour live online Fundamentals class (the first part of the full day).
 // "L1 / L2" is gone; Build and Automation are no longer separate classes. Blurbs are Andrew's
 // approved card wording (PUBLIC-FACTS.md §0.3). `cal` is the label on a calendar chip (defaults to `short`) and
 // `mini` its phone version (a phone cell is about eight characters wide, so "Fundamentals" cannot fit).
@@ -1519,7 +1519,7 @@ const LEVEL_ORDER = [
     name: 'AI Animation Fundamentals',
     url: 'https://events.impactuslearning.com/animation/',
     blurb: 'Best for a fast start. Direct your first AI video in three hours, live online, wherever you are. It is the first part of the Masterclass.' },
-  // Master Copilot (2026-09-17): full day, in person, its own track. No Copilot Sprint.
+  // Master Copilot (2026-09-17): full day, in person, its own track. No 3-hour Copilot class.
   { key: 'cp', short: 'Copilot', color: '#0f766e', group: 'Copilot',
     name: 'Master Copilot: AI for Everyday Work',
     url: 'https://events.impactuslearning.com/copilot/',
@@ -1663,8 +1663,8 @@ function buildFilter() {
 }
 
 // The course key. EVERY level shows, always — even one with no open date — because a
-// student arriving straight from a referral link has no idea what "Claude Sprint" means and
-// the pair (full-day Masterclass, 3-hour Sprint) is half the message. Each chip opens a description
+// student arriving straight from a referral link has no idea what "Claude Fundamentals" means and
+// the pair (full-day Masterclass, 3-hour Fundamentals) is half the message. Each chip opens a description
 // panel immediately below the row, with a link out to that course's own website.
 let openLevel = null;
 
