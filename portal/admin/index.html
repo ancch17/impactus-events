@@ -1031,7 +1031,9 @@ const CERT_NEVER_SLUGS = ['test-class'];
 // never pins, even though the family keeps its Certifier design: the older Build classes were
 // certified and stay as they are. Since the revamp the full day carries ONE certificate (the
 // Masterclass one), so the afternoon Build half gets none. The class's Certificates panel is unchanged.
-const CERT_STOPPED_FROM = { 'f2f-build': '2026-12-01' };
+// Same day, Andrew added the Animation L2: "no need for animation L2 anymore from 1 Dec". Its Certifier
+// design slot is the one earmarked for the shared Fundamentals certificate (decided 7 Dec 2026).
+const CERT_STOPPED_FROM = { 'f2f-build': '2026-12-01', 'f2f-automation': '2026-12-01' };
 function renderCertNag() {
   const byFam = Object.fromEntries(families.map(f => [f.id, f]));
   const owed = courses.filter(c => isPast(c) && c.cohort_date >= CERT_TRACKED_SINCE)
