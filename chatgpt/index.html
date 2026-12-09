@@ -75,7 +75,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
 .nav{position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(10,18,48,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);}
 .nav__in{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px;}
 .nav__logo img{height:30px;width:auto;}
-.nav__r{display:flex;align-items:center;gap:30px;font-size:15.5px;font-weight:500;}
+.nav__r{display:flex;align-items:center;gap:26px;font-size:15.5px;font-weight:500;}
 .nav__r a{text-decoration:none;color:var(--bone-2);padding:4px 0;border-bottom:1px solid transparent;}
 .nav__r a:hover,.nav__r a.on{color:var(--bone);border-bottom-color:var(--brass);}
 .nav__r a.nav__cta{display:inline-flex;flex-direction:column;line-height:1.15;white-space:nowrap;color:var(--night);background:var(--brass);padding:9px 16px;border-radius:3px;font-weight:700;border-bottom:0;}
@@ -322,6 +322,59 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
   .venue__grid{grid-template-columns:1fr;gap:32px;}
   .closer{padding:74px 0;}
 }
+
+
+
+/* PW-START */
+/* ── Course pathway grid (.pw). Self-contained: same look on every course page. ── */
+.pw{background:#050506;color:#F3EFE6;padding:104px 0 108px;position:relative;overflow:hidden;font-family:var(--pw-body,inherit);}
+.pw__in{max-width:1200px;margin:0 auto;padding:0 40px;}
+.pw__h{color:#F3EFE6;font-family:var(--pw-disp,Georgia,serif);font-weight:400;font-size:clamp(40px,5vw,70px);line-height:1.02;letter-spacing:-.012em;}
+.pw__h i{color:#F0D08A;}
+.pw__sub{font-size:19.5px;color:#BDB9AE;margin-top:18px;max-width:660px;line-height:1.6;}
+.pw__grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-auto-rows:minmax(248px,auto);gap:16px;margin-top:52px;}
+.pw__t{--a:215,174,95;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:26px 26px 24px;border-radius:10px;text-decoration:none;color:#F3EFE6;background:var(--pw-bg,#0F0F12);border:1px solid rgba(243,239,230,.12);overflow:hidden;isolation:isolate;transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s;}
+.pw__t::before{content:"";position:absolute;z-index:-1;width:340px;height:340px;right:-120px;top:-140px;border-radius:50%;background:radial-gradient(circle,rgba(var(--a),.42),rgba(var(--a),0) 68%);transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .4s;opacity:.75;}
+.pw__t::after{content:"";position:absolute;z-index:-1;right:-34px;top:-34px;width:112px;height:112px;border-radius:50%;border:1px solid rgba(var(--a),.55);box-shadow:0 0 0 16px rgba(var(--a),.07);}
+a.pw__t:hover{transform:translateY(-4px);border-color:rgba(var(--a),.7);box-shadow:0 30px 60px -30px rgba(var(--a),.55);}
+a.pw__t:hover::before{transform:scale(1.35);opacity:1;}
+.pw__n{font-family:var(--pw-disp,Georgia,serif);font-weight:400;font-size:34px;line-height:1.02;display:block;}
+.pw__t em{font-family:var(--pw-disp,Georgia,serif);font-style:italic;font-size:22px;line-height:1.15;color:rgb(var(--a));display:block;margin-top:4px;}
+.pw__t p{font-size:15.5px;line-height:1.5;color:rgba(243,239,230,.74);margin-top:12px;max-width:340px;}
+.pw__k{font-size:13.5px;font-weight:600;color:rgba(243,239,230,.6);margin-bottom:auto;padding:0 70px 26px 0;}
+.pw__go{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:15px;font-weight:700;color:#F3EFE6;}
+.pw__go svg{transition:transform .3s cubic-bezier(.2,.7,.2,1);}
+a.pw__t:hover .pw__go svg{transform:translateX(6px);}
+.pw--chatgpt{--pw-bg:#0A1230;--a:217,164,65;}
+.pw--animation{--pw-bg:#160A1C;--a:255,104,146;}
+.pw--claude{--pw-bg:#0B0B0D;--a:215,174,95;}
+.pw--copilot{--pw-bg:#F4F0E6;--a:176,132,44;color:#141210;border-color:#DDD6C5;}
+.pw--copilot p{color:#4B4840;}
+.pw--copilot .pw__k{color:#7A766B;}
+.pw--copilot .pw__go{color:#141210;}
+.pw--copilot em{color:#8A651A;}
+.pw--custom{--pw-bg:transparent;--a:243,239,230;border-style:dashed;border-color:rgba(243,239,230,.3);}
+.pw--custom em{color:#BDB9AE;}
+.pw--custom::before{opacity:.22;}
+.pw__t--here{grid-row:span 2;justify-content:flex-end;padding:34px 34px 32px;border-color:rgba(var(--a),.75);box-shadow:inset 0 0 0 1px rgba(var(--a),.25),0 40px 80px -40px rgba(var(--a),.5);}
+.pw__t--here::before{width:560px;height:560px;right:-200px;top:-220px;opacity:1;}
+.pw__t--here::after{width:150px;height:150px;right:34px;top:34px;}
+.pw__t--here .pw__n{font-size:clamp(44px,4.6vw,64px);}
+.pw__t--here em{font-size:clamp(26px,2.6vw,34px);}
+.pw__t--here p{font-size:17.5px;max-width:400px;}
+.pw__here{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;font-size:14.5px;font-weight:700;color:#0B0B0D;background:rgb(var(--a));padding:6px 13px 6px 11px;border-radius:2px;margin-bottom:auto;}
+.pw--copilot .pw__here{color:#F4F0E6;background:#141210;}
+.pw__here i{width:8px;height:8px;border-radius:50%;background:currentColor;position:relative;display:block;}
+.pw__here i::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid currentColor;opacity:0;}
+.pw__t--here .pw__k{margin:18px 0 0;padding:0;}
+@media (prefers-reduced-motion: no-preference){
+  .pw__here i::after{animation:pwping 2.2s cubic-bezier(.2,.7,.2,1) infinite;}
+  @keyframes pwping{0%{transform:scale(.6);opacity:.9;}80%,100%{transform:scale(2.1);opacity:0;}}
+}
+@media(max-width:1000px){.pw__grid{grid-template-columns:1fr 1fr;}.pw__t--here{grid-column:span 2;grid-row:auto;min-height:320px;}}
+@media(max-width:900px){.pw{padding:66px 0 70px;}.pw__in{padding:0 22px;}.pw__sub{font-size:18.5px;}.pw__grid{margin-top:36px;}}
+@media(max-width:620px){.pw__grid{grid-template-columns:1fr;grid-auto-rows:auto;}.pw__t--here{grid-column:auto;min-height:300px;}.pw__t{min-height:210px;}.pw__t--here::after{width:130px;height:130px;right:-40px;top:-40px;}}
+/* PW-END */
 </style>
 <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -344,6 +397,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
         <a href="#trainer">Your trainer</a>
         <a href="#dates">Dates</a>
         <a href="#faq">Questions</a>
+        <a href="#courses">All courses</a>
         <a href="https://events.impactuslearning.com/portal/?course=f2f-chatgpt-fd" class="nav__cta" data-ga-event="cta_click" data-ga-label="student_portal" data-ga-location="header"><span>Reserve Seat.</span><small>Book and Manage Courses.</small></a>
       </div>
     </div>
@@ -358,6 +412,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
   <a href="#bring">What to bring</a>
   <a href="#venue">Venue</a>
   <a href="#faq">Questions</a>
+  <a href="#courses">All courses</a>
 </nav>
 
 <!-- HERO: the full day is the main offer (Andrew, 8 Dec 2026). -->
@@ -614,6 +669,21 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
 </section>
 
 <!-- CLOSER -->
+<!-- PATHWAY GRID (Andrew, 9 Dec 2026). Generated block: the same five tiles on every course page; only "You are here" moves. The 3-hour classes are left out on purpose. -->
+<section class="pw" id="courses" style="--pw-disp:var(--disp);--pw-body:var(--body)" aria-labelledby="pwh">
+  <div class="pw__in">
+    <h2 class="pw__h" id="pwh">You are here. <i>Four more ways to learn.</i></h2>
+    <p class="pw__sub">Each public course is one full day, face-to-face in Singapore, and you leave with something built for your own work. Custom AI Training brings it in-house.</p>
+    <div class="pw__grid">
+      <div class="pw__t pw__t--here pw--chatgpt" aria-current="page"><span class="pw__here"><i></i>You are here</span><b class="pw__n">Master ChatGPT</b><em>Build Your Own AI Assistant</em><p>Build an AI assistant that fits your work.</p><span class="pw__k">Full day, face-to-face</span></div>
+      <a class="pw__t pw--claude" href="https://events.impactuslearning.com/claudemasterclass/" data-ga-event="cta_click" data-ga-label="pathway_claude" data-ga-location="pathway"><span class="pw__k">Full day, face-to-face</span><b class="pw__n">Master Claude</b><em>Agentic AI Masterclass</em><p>Build an agentic workflow for your own work.</p><span class="pw__go">See the course <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="pw__t pw--copilot" href="https://events.impactuslearning.com/copilot/" data-ga-event="cta_click" data-ga-label="pathway_copilot" data-ga-location="pathway"><span class="pw__k">Full day, face-to-face</span><b class="pw__n">Master Copilot</b><em>AI for Everyday Work</em><p>Microsoft 365 Copilot, practised on your own everyday work.</p><span class="pw__go">See the course <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="pw__t pw--animation" href="https://events.impactuslearning.com/animation/" data-ga-event="cta_click" data-ga-label="pathway_animation" data-ga-location="pathway"><span class="pw__k">Full day, face-to-face</span><b class="pw__n">AI Animation</b><em>Masterclass</em><p>Script, direct and animate your own video.</p><span class="pw__go">See the course <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="pw__t pw--custom" href="https://impactuslearning.com/training.html" target="_blank" rel="noopener" data-ga-event="cta_click" data-ga-label="pathway_custom" data-ga-location="pathway"><span class="pw__k">Any tool, any team</span><b class="pw__n">Custom AI Training</b><em>In-house, for your organisation</em><p>Tailored to your organisation's context and goals, on the AI tool of your choice.</p><span class="pw__go">Ask for a quote <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    </div>
+  </div>
+</section>
+
 <section class="closer">
   <div class="wrap">
     <h2>One day. <i>Your own AI&nbsp;assistant.</i></h2>
@@ -739,7 +809,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
     window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
   if (!('IntersectionObserver' in window)) return;
-  var ids = ['join', 'day', 'trainer', 'dates', 'bring', 'venue', 'faq'];
+  var ids = ['join', 'day', 'trainer', 'dates', 'bring', 'venue', 'faq', 'courses'];
   var links = document.querySelectorAll('.chips a, .nav__r a[href^="#"]');
   var spy = new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
