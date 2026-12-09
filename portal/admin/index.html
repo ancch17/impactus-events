@@ -1026,9 +1026,16 @@ const CERT_TRACKED_SINCE = '2026-08-10';
 // as mapped. A class with NO certificate now pins too ("certificate not chosen") so the dropdown
 // gets used — except these course types, which never get certificates.
 const CERT_NEVER_SLUGS = ['test-class'];
+// Certificates stopped for a course type (Andrew, 9 Dec 2026: "I no longer give out certs for F2F L2
+// claude. so delete this from the dashboard"). A class of that type dated on or after the date below
+// never pins, even though the family keeps its Certifier design: the older Build classes were
+// certified and stay as they are. Since the revamp the full day carries ONE certificate (the
+// Masterclass one), so the afternoon Build half gets none. The class's Certificates panel is unchanged.
+const CERT_STOPPED_FROM = { 'f2f-build': '2026-12-01' };
 function renderCertNag() {
   const byFam = Object.fromEntries(families.map(f => [f.id, f]));
   const owed = courses.filter(c => isPast(c) && c.cohort_date >= CERT_TRACKED_SINCE)
+    .filter(c => { const stop = CERT_STOPPED_FROM[(byFam[c.family_id] || {}).slug]; return !(stop && c.cohort_date >= stop); })
     .filter(c => { const f = byFam[c.family_id] || {}; return !!(c.certifier_group_id || f.certifier_group_id) || !CERT_NEVER_SLUGS.includes(f.slug); })
     .map(c => {
       const rows = bookings.filter(b => b.course_id === c.id && b.status === 'confirmed')
