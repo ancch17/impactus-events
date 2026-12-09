@@ -55,17 +55,15 @@
 document.addEventListener('DOMContentLoaded', () => {
   const root = document.documentElement;
 
-  // Theme toggle — persists across page loads via localStorage
-  const savedTheme = localStorage.getItem('impactus-theme');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  let theme = savedTheme || (prefersDark ? 'dark' : 'light');
+  // Theme toggle — persists within session via localStorage
+  let theme = (sessionStorage.getItem('il_theme') || 'light');
   root.setAttribute('data-theme', theme);
 
   document.querySelectorAll('[data-theme-toggle]').forEach(toggle => {
     toggle.addEventListener('click', () => {
       theme = theme === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', theme);
-      localStorage.setItem('impactus-theme', theme);
+      sessionStorage.setItem('il_theme', theme);
     });
   });
 
@@ -77,23 +75,59 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: true });
   }
 
-  // Mobile nav drawer with swipe
+  // Mobile nav drawer (hamburger button to open, X button to close)
   const navToggle = document.querySelector('.nav__toggle');
   const navLinks  = document.querySelector('.nav__links');
   const navOverlay = document.querySelector('.nav__overlay');
   const navClose  = document.querySelector('.nav__close');
 
   if (navToggle && navLinks) {
-    const drawerWidth = () => navLinks.offsetWidth;
     let isOpen = false;
+
+    // The .header has backdrop-filter, which makes it a containing block for
+    // position:fixed children. That traps the mobile drawer at the header's
+    // original top-of-page location, so it scrolls out of view when you're
+    // lower down the page. Fix: on mobile, move the drawer + overlay to <body>
+    // so position:fixed anchors to the viewport (and the drawer follows you).
+    // On desktop the same <ul> is the horizontal nav, so restore it to the nav.
+    const navEl = navLinks.closest('.nav');
+    const navActions = navEl ? navEl.querySelector('.nav__actions') : null;
+    const mqMobile = window.matchMedia('(max-width: 768px)');
+
+    function syncDrawerLocation(mq) {
+      if (mq.matches) {
+        // Mobile: detach to <body>
+        if (navOverlay && navOverlay.parentNode !== document.body) {
+          document.body.appendChild(navOverlay);
+        }
+        if (navLinks.parentNode !== document.body) {
+          document.body.appendChild(navLinks);
+        }
+      } else if (navEl && navActions) {
+        // Desktop: restore order -> ...logo, overlay, links, actions
+        if (navOverlay && navOverlay.parentNode !== navEl) {
+          navEl.insertBefore(navOverlay, navActions);
+        }
+        if (navLinks.parentNode !== navEl) {
+          navEl.insertBefore(navLinks, navActions);
+        }
+      }
+    }
+
+    syncDrawerLocation(mqMobile);
+
+    // Guard: ignore hamburger triggers that are part of a multi-touch gesture (pinch-zoom)
+    let touchCount = 0;
+    document.addEventListener('touchstart', (e) => { touchCount = e.touches.length; }, { passive: true });
+    document.addEventListener('touchend',   (e) => { if (e.touches.length === 0) touchCount = 0; }, { passive: true });
 
     function openNav() {
       isOpen = true;
-      navLinks.classList.add('open');
+      navLinks.classList.add('nav-is-open');
       navLinks.classList.remove('dragging');
       navLinks.style.transform = '';
       if (navOverlay) {
-        navOverlay.classList.add('open');
+        navOverlay.classList.add('nav-is-open');
         navOverlay.classList.remove('dragging');
         navOverlay.style.opacity = '';
       }
@@ -102,72 +136,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function closeNav() {
       isOpen = false;
-      navLinks.classList.remove('open');
+      navLinks.classList.remove('nav-is-open');
       navLinks.classList.remove('dragging');
       navLinks.style.transform = '';
       if (navOverlay) {
-        navOverlay.classList.remove('open');
+        navOverlay.classList.remove('nav-is-open');
         navOverlay.classList.remove('dragging');
         navOverlay.style.opacity = '';
       }
       document.body.style.overflow = '';
     }
 
-    navToggle.addEventListener('click', () => { if (!isOpen) openNav(); else closeNav(); });
+    // Only open/close on single-touch clicks — not on pinch gestures
+    navToggle.addEventListener('click', () => {
+      if (touchCount > 1) return;
+      if (!isOpen) openNav(); else closeNav();
+    });
     if (navClose)   navClose.addEventListener('click', closeNav);
-    if (navOverlay) navOverlay.addEventListener('click', closeNav);
+    if (navOverlay) {
+      navOverlay.addEventListener('click', closeNav);
+      // Fallback for touch devices where click on overlay may not fire
+      navOverlay.addEventListener('touchend', (e) => { e.preventDefault(); closeNav(); }, { passive: false });
+    }
     navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', closeNav));
 
-    // Touch swipe
-    let touchStartX = 0, touchStartY = 0, touchCurrentX = 0;
-    let isDragging = false, edgeSwipe = false;
-    const EDGE_ZONE = 30, SWIPE_THRESHOLD = 60;
+    // Re-home the drawer when crossing the mobile/desktop breakpoint.
+    mqMobile.addEventListener('change', (mq) => {
+      if (isOpen) closeNav();
+      syncDrawerLocation(mq);
+    });
 
-    document.addEventListener('touchstart', (e) => {
-      if (window.innerWidth > 768) return;
-      const touch = e.touches[0];
-      touchStartX = touch.clientX; touchStartY = touch.clientY;
-      touchCurrentX = touchStartX;
-      isDragging = false; edgeSwipe = false;
-      if (!isOpen && touchStartX > window.innerWidth - EDGE_ZONE) edgeSwipe = true;
-    }, { passive: true });
-
-    document.addEventListener('touchmove', (e) => {
-      if (window.innerWidth > 768) return;
-      const touch = e.touches[0];
-      const dx = touch.clientX - touchStartX;
-      const dy = touch.clientY - touchStartY;
-      if (!isDragging && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
-        isDragging = true;
-        navLinks.classList.add('dragging');
-        if (navOverlay) navOverlay.classList.add('dragging');
-      }
-      if (!isDragging) return;
-      touchCurrentX = touch.clientX;
-      if (isOpen) {
-        const offset = Math.max(0, touchCurrentX - touchStartX);
-        navLinks.style.transform = 'translateX(' + offset + 'px)';
-        if (navOverlay) navOverlay.style.opacity = Math.max(0, 1 - (offset / drawerWidth()));
-      } else if (edgeSwipe) {
-        const offset = Math.max(0, drawerWidth() + (touchCurrentX - touchStartX));
-        const clamped = Math.min(drawerWidth(), offset);
-        navLinks.style.transform = 'translateX(' + (drawerWidth() - clamped) + 'px)';
-        if (navOverlay) {
-          navOverlay.classList.add('open');
-          navOverlay.style.opacity = clamped / drawerWidth();
-        }
-      }
-    }, { passive: true });
-
-    document.addEventListener('touchend', () => {
-      if (!isDragging) return;
-      isDragging = false;
-      navLinks.classList.remove('dragging');
-      if (navOverlay) navOverlay.classList.remove('dragging');
-      const dx = touchCurrentX - touchStartX;
-      if (isOpen)       { dx > SWIPE_THRESHOLD  ? closeNav() : openNav(); }
-      else if (edgeSwipe) { dx < -SWIPE_THRESHOLD ? openNav()  : closeNav(); }
-    }, { passive: true });
   }
 
   // Scroll-triggered animations
@@ -206,3 +204,43 @@ document.addEventListener('DOMContentLoaded', () => {
     obs.observe(el);
   });
 });
+
+
+/* ── Referral capture ──
+   Students' share links point at https://impactuslearning.com/?ref=CODE (not at the
+   Reserve Seat portal — a stranger shouldn't be asked to sign in before seeing anything).
+   Store the code in a cookie on `.impactuslearning.com`, readable on BOTH this site and
+   events.impactuslearning.com, so the visitor can browse every course page freely and the
+   Reserve Seat portal still attaches the referral when they eventually sign up. 60 days. */
+(function () {
+  try {
+    var ref = new URLSearchParams(window.location.search).get('ref');
+    if (!ref) return;
+    ref = ref.trim().toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9_-]{1,23}$/.test(ref)) return;   // codes look like ABCD123
+    document.cookie = 'il_ref=' + encodeURIComponent(ref) +
+      '; domain=.impactuslearning.com; path=/; max-age=5184000; SameSite=Lax; Secure';
+  } catch (e) { /* never let this break the page */ }
+})();
+
+
+/* ── Reserve Seat click tracking ──
+   The Reserve Seat portal lives on events.impactuslearning.com, which is configured as a
+   linked domain for cross-domain measurement (see the ?_gl= param it gets on click). GA4's
+   automatic outbound-click detection deliberately skips linked domains — they're treated as
+   internal navigation, not an outbound click — so no event was ever firing here. Send an
+   explicit event instead, named to match the reserve_seat_click Key Event already configured
+   in GA4 Admin. Capture phase + no preventDefault, so this can never block the navigation. */
+(function () {
+  try {
+    if (typeof gtag !== 'function') return;
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href*="events.impactuslearning.com/portal"]');
+      if (!a) return;
+      gtag('event', 'reserve_seat_click', {
+        link_url: a.href,
+        link_text: (a.textContent || '').trim().slice(0, 100)
+      });
+    }, true);
+  } catch (e) { /* never let this break the page */ }
+})();

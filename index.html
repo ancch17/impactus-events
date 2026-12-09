@@ -5,255 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="supported-color-schemes" content="light dark">
-  <title>Events — Impactus Learning</title>
-  <meta name="description" content="Live online events by Dr. Andrew Chew. Practical AI sessions you can apply immediately. Register now.">
+  <title>Courses — Impactus Learning</title>
+  <meta name="description" content="Hands-on AI courses with Dr Andrew Chew: Master Claude, Master ChatGPT, Master Copilot and the AI Animation Masterclass. One full day, face-to-face in Singapore. Custom AI Training for organisations, in-house.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Work+Sans:wght@300..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=rs-label-v1">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=ivory-v1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-  <style>
-    /* ── Events table ── */
-    .events-wrap {
-      overflow-x: auto;
-      margin-top: var(--space-8);
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--color-divider);
-    }
-
-    .events-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: var(--text-sm);
-    }
-
-    .events-table thead tr {
-      background: var(--color-brand);
-      color: #fff;
-    }
-
-    .events-table thead th {
-      padding: var(--space-4) var(--space-5);
-      text-align: left;
-      font-family: 'Work Sans', sans-serif;
-      font-size: var(--text-xs);
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .events-table tbody tr {
-      border-bottom: 1px solid var(--color-divider);
-      transition: background 0.15s ease;
-    }
-
-    .events-table tbody tr:last-child {
-      border-bottom: none;
-    }
-
-    .events-table tbody tr:hover {
-      background: rgba(91, 53, 22, 0.03);
-    }
-
-    .events-table tbody td {
-      padding: var(--space-5) var(--space-5);
-      vertical-align: middle;
-      color: var(--color-text);
-      line-height: 1.5;
-    }
-
-    /* Event title cell */
-    .evt-title {
-      font-family: 'Instrument Serif', serif;
-      font-size: var(--text-2xl);
-      font-style: italic;
-      color: var(--color-brand);
-      font-weight: 400;
-      line-height: 1.25;
-      min-width: 200px;
-    }
-
-    /* Description cell */
-    .evt-desc {
-      min-width: 240px;
-      max-width: 320px;
-    }
-
-    .evt-desc p {
-      margin: 0 0 var(--space-2) 0;
-      color: var(--color-text);
-    }
-
-    .evt-audience {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: var(--text-xs);
-      font-weight: 600;
-      color: var(--color-text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-top: var(--space-1);
-    }
-
-    .evt-audience svg {
-      color: var(--color-accent);
-      flex-shrink: 0;
-    }
-
-    /* CTA cell */
-    .evt-cta {
-      white-space: nowrap;
-      min-width: 140px;
-    }
-
-    .btn--signup {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-2);
-      background: var(--color-accent);
-      color: #fff;
-      font-family: 'Work Sans', sans-serif;
-      font-size: var(--text-sm);
-      font-weight: 600;
-      padding: 10px 18px;
-      border-radius: var(--radius-full);
-      text-decoration: none;
-      transition: all 0.2s ease;
-      box-shadow: 0 2px 8px rgba(184, 115, 42, 0.25);
-      white-space: nowrap;
-    }
-
-    .btn--signup:hover {
-      background: var(--color-accent-hover);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 16px rgba(184, 115, 42, 0.35);
-      color: #fff;
-    }
-
-    /* Row thumbnail */
-    .evt-thumb {
-      width: 84px; height: 84px;
-      border-radius: 10px;
-      overflow: hidden;
-      margin-bottom: var(--space-3);
-      box-shadow: 0 2px 10px rgba(91, 53, 22, 0.14);
-      background: var(--color-surface);
-    }
-    .evt-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    @media (max-width: 900px) { .evt-thumb { width: 72px; height: 72px; } }
-
-    /* Row tag (new / featured) */
-    .evt-tag {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 2px 8px;
-      border-radius: var(--radius-full);
-      margin-bottom: var(--space-2);
-    }
-
-    .evt-tag--new {
-      background: rgba(184, 115, 42, 0.12);
-      color: var(--color-accent);
-    }
-
-    .evt-tag--hot {
-      background: rgba(200, 60, 60, 0.1);
-      color: #c83c3c;
-    }
-    [data-theme="dark"] .evt-tag--hot { background: rgba(232, 96, 96, 0.18); color: #F08A8A; }
-
-    /* Intro note */
-    .events-note {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      background: rgba(91, 53, 22, 0.05);
-      border-left: 3px solid var(--color-brand);
-      border-radius: 0 var(--radius-md) var(--radius-md) 0;
-      padding: var(--space-4) var(--space-5);
-      margin-top: var(--space-6);
-      font-size: var(--text-sm);
-      color: var(--color-text-muted);
-    }
-
-    .events-note svg {
-      color: var(--color-brand);
-      flex-shrink: 0;
-    }
-
-    /* Mobile stacked cards */
-    @media (max-width: 768px) {
-      .events-wrap {
-        border: none;
-        border-radius: 0;
-        background: transparent;
-        overflow: visible;
-      }
-
-      .events-table,
-      .events-table thead,
-      .events-table tbody,
-      .events-table tr,
-      .events-table th,
-      .events-table td {
-        display: block;
-        width: 100%;
-      }
-
-      .events-table thead {
-        display: none;
-      }
-
-      .events-table tbody tr {
-        background: var(--color-surface);
-        border: 1px solid var(--color-divider);
-        border-radius: var(--radius-lg);
-        margin-bottom: var(--space-5);
-        padding: var(--space-5);
-        box-shadow: 0 2px 12px rgba(91, 53, 22, 0.06);
-      }
-
-      .events-table tbody tr:hover {
-        background: var(--color-surface);
-      }
-
-      .events-table tbody td {
-        padding: var(--space-2) 0;
-        border: none;
-      }
-
-      .evt-title {
-        font-size: var(--text-2xl);
-        min-width: unset;
-        display: block;
-        padding-bottom: var(--space-2);
-        border-bottom: 1px solid var(--color-divider);
-        margin-bottom: var(--space-2);
-      }
-
-      .evt-desc { max-width: 100%; min-width: unset; }
-
-      .evt-cta {
-        min-width: unset;
-        display: flex;
-        justify-content: flex-end;
-        margin-top: var(--space-3);
-        padding-top: var(--space-3);
-        border-top: 1px solid var(--color-divider);
-      }
-
-      .btn--signup {
-        width: 100%;
-        justify-content: center;
-      }
-    }
-  </style>
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -309,12 +68,30 @@
     </div>
   </header>
 
-  <!-- PAGE HERO -->
-  <section class="page-hero">
+  <!-- HERO: Ivory & Ink (9 Dec 2026). No date, no price and no track-record figure here: they live on the course pages
+       and the main site (PUBLIC-FACTS.md). -->
+  <section class="hx hx--page">
     <div class="container">
-      <p class="section__tag">Live Online Sessions</p>
-      <h1 class="page-hero__title">Events</h1>
-      <p class="page-hero__sub">Short, focused, and immediately actionable. Join Dr. Andrew Chew live online — pick a session, grab your seat, and walk away with skills you can use the same day.</p>
+      <div class="hx__grid">
+        <div class="hx__txt">
+          <p class="hx__flag">Courses by Impactus Learning</p>
+          <h1 class="hx__title">Pick your course. <i>Leave with it built.</i></h1>
+          <p class="hx__sub">Hands-on AI classes with Dr Andrew Chew, face-to-face in Singapore. One full day, on your own laptop, and you leave with something built for your own work.</p>
+          <div class="hx__acts">
+            <a href="/portal/" class="btn btn--primary btn--two" data-ga-event="cta_click" data-ga-label="student_portal" data-ga-location="hero"><span class="rs2"><span class="rs2__a">Reserve Seat.</span> <span class="rs2__b">Book and Manage Courses.</span></span></a>
+            <a href="#courses" class="hx__link">See the courses</a>
+          </div>
+        </div>
+        <figure class="hx__art">
+          <div class="hx__ring" aria-hidden="true"><i></i><i><b></b><b></b></i><i><b></b><b></b></i></div>
+          <picture>
+            <source srcset="images/andrew-copilot-hero.webp" type="image/webp">
+            <img src="images/andrew-copilot-hero.png" alt="Dr Andrew Chew" width="900" height="1056" fetchpriority="high" decoding="async">
+          </picture>
+          <a class="hx__g" href="#reviews"><span aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>5.0 on Google</a>
+          <figcaption class="hx__name">Learn with<b>Dr Andrew Chew</b></figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -738,117 +515,65 @@
     </div>
   </section><!-- /rvws -->
 
-  <!-- EVENTS TABLE -->
-  <section class="section is-visible" data-animate>
+  <!-- COURSES (new format, 8 Dec 2026). Order: in-house first (Andrew's hub order of 28 Jul 2026), then Claude, ChatGPT,
+       Copilot, AI Animation. Wording: PUBLIC-FACTS.md §0.2 and §0.3, and the live Copilot page. No price and no date here.
+       The 3-hour Fundamentals classes are one quiet line each, not a second button (Andrew, 9 Dec 2026). -->
+  <section class="section" id="courses">
     <div class="container">
+      <p class="section__tag">The courses</p>
+      <h2 class="section__title">Four courses. <i>One promise.</i></h2>
+      <p class="section__sub">Each public course is one full day, face-to-face in Singapore, and you leave with something built for your own work. Custom AI Training brings it in-house. Limited seats per intake.</p>
 
-      <div class="events-note">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-        <span>Click <strong>Find out more</strong> on any session to get full details, dates, and registration information.</span>
+      <a class="crs__band crs--lead" href="https://impactuslearning.com/training.html" data-ga-event="cta_click" data-ga-label="course_custom" data-ga-location="courses">
+        <div>
+          <span class="crs__k">In-house, for your organisation</span>
+          <span class="crs__n">Custom AI Training</span>
+          <em>Any tool, any team</em>
+        </div>
+        <div>
+          <p>In-house programmes tailored to your organisation&rsquo;s context and goals, delivered on the AI tool of your choice (Claude, ChatGPT, Microsoft Copilot or general AI skills).</p>
+          <span class="crs__go">See Custom AI Training <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+
+      <div class="crs">
+        <a class="crs__c crs__c--claude" href="https://events.impactuslearning.com/claudemasterclass/" data-ga-event="cta_click" data-ga-label="course_claude" data-ga-location="courses">
+          <span class="crs__k">Full day, face-to-face</span>
+          <span class="crs__n">Master Claude</span>
+          <em>Agentic AI Masterclass</em>
+          <p><b>Best for full understanding.</b> Fundamentals in the morning, then you build an agentic workflow for your own work. You leave with a solution to your problem.</p>
+          <span class="crs__go">See the course <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <span class="crs__f">Overseas? Claude Fundamentals: 3 hours, live online.</span>
+        </a>
+        <a class="crs__c crs__c--chatgpt" href="https://events.impactuslearning.com/chatgpt/" data-ga-event="cta_click" data-ga-label="course_chatgpt" data-ga-location="courses">
+          <span class="crs__k">Full day, face-to-face <span class="crs__new">New</span></span>
+          <span class="crs__n">Master ChatGPT</span>
+          <em>Build Your Own AI Assistant</em>
+          <p><b>Best for full understanding.</b> Fundamentals and ChatGPT&rsquo;s most powerful features in the morning, then you build your own AI assistant in the afternoon. You leave with an assistant that fits your work.</p>
+          <span class="crs__go">See the course <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <span class="crs__f">Overseas? ChatGPT Fundamentals: 3 hours, live online.</span>
+        </a>
+        <a class="crs__c crs__c--copilot" href="https://events.impactuslearning.com/copilot/" data-ga-event="cta_click" data-ga-label="course_copilot" data-ga-location="courses">
+          <span class="crs__k">Full day, face-to-face</span>
+          <span class="crs__n">Master Copilot</span>
+          <em>AI for Everyday Work</em>
+          <p><b>Your company chose Copilot. Now get good at it.</b> One full day, hands-on, on your own laptop: Chat, Outlook, Teams, Word, Excel and PowerPoint, what is safe to put in, and by the end of the day, a Copilot personal agent you built yourself. No code.</p>
+          <span class="crs__go">See the course <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="crs__c crs__c--animation" href="https://events.impactuslearning.com/animation/" data-ga-event="cta_click" data-ga-label="course_animation" data-ga-location="courses">
+          <span class="crs__k">Full day, face-to-face</span>
+          <span class="crs__n">AI Animation</span>
+          <em>Masterclass</em>
+          <p><b>Best for full understanding.</b> You script, direct and animate your scenes with agentic AI in the morning, then add AI music and edit your video in the afternoon. You leave with your own video, made for your purpose.</p>
+          <span class="crs__go">See the course <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <span class="crs__f">Overseas? AI Animation Fundamentals: 3 hours, live online.</span>
+        </a>
       </div>
-
-      <div class="events-wrap">
-        <table class="events-table">
-          <thead>
-            <tr>
-              <th>Event</th>
-              <th>About This Session</th>
-              <th>Who It Is For</th>
-              <th>Find out more</th>
-            </tr>
-          </thead>
-          <tbody>
-
-            <tr>
-              <td>
-                <div class="evt-thumb"><img src="images/thumb-corp.jpg" alt="Customized Claude Masterclass, in-house corporate training" width="400" height="400" loading="lazy"></div>
-                <div class="evt-tag evt-tag--new">Corporate &middot; In-House</div>
-                <div class="evt-title">Customized Claude Masterclass &mdash; In-House</div>
-              </td>
-              <td class="evt-desc">
-                <p>The masterclass brought to your office for your own team. Level 1 in the morning, Level 2 after lunch, run on exercises relevant to your trade rather than a standard syllabus. A planning meeting comes first, at no charge. <strong>Face-to-face onsite.</strong></p>
-              </td>
-              <td class="evt-desc">
-                <p>Companies who would rather train the whole team together than send people to a public class. Minimum five people; each participant needs their own Claude seat.</p>
-              </td>
-              <td class="evt-cta">
-                <a href="https://impactuslearning.com/training.html" target="_blank" rel="noopener" class="btn--signup">
-                  Find out more
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </a>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <div class="evt-thumb"><img src="images/thumb-claude.jpg" alt="Master Claude — Agentic AI Masterclass" width="400" height="400" loading="lazy"></div>
-                <div class="evt-tag evt-tag--new">Claude · Level 1</div>
-                <div class="evt-title">Master Claude — Agentic AI Masterclass</div>
-              </td>
-              <td class="evt-desc">
-                <p>Go beyond prompting. Learn to use Claude as a true AI agent — delegating complex, multi-step tasks, building automated workflows, and getting results that would otherwise take hours. Hands-on, practical, and immediately applicable. <strong>Online or face-to-face.</strong></p>
-              </td>
-              <td class="evt-desc">
-                <p>Professionals, managers and business owners who want to move from using AI occasionally to deploying it as a reliable work partner. Claude Pro required.</p>
-              </td>
-              <td class="evt-cta">
-                <a href="https://events.impactuslearning.com/claudemasterclass/" target="_blank" rel="noopener" class="btn--signup">
-                  Find out more
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </a>
-              </td>
-            </tr>
-
-
-            <tr>
-              <td>
-                <div class="evt-thumb"><img src="images/thumb-copilot.jpg" alt="Master Copilot — AI for Everyday Work" width="400" height="400" loading="lazy"></div>
-                <div class="evt-tag evt-tag--hot">Copilot · Full day · New</div>
-                <div class="evt-title">Master Copilot — AI for Everyday Work</div>
-              </td>
-              <td class="evt-desc">
-                <p>Your company chose Copilot. Now get good at it. One full day, hands-on, on your own laptop: Copilot Chat, Outlook, Teams, Word, Excel and PowerPoint, what is safe to put in — and by five o'clock, a Copilot personal agent you built yourself. No code. <strong>Face-to-face only.</strong></p>
-              </td>
-              <td class="evt-desc">
-                <p>Anyone whose company runs on Microsoft 365 and wants real work out of Copilot, not the odd one-liner. Laptop and a work Microsoft 365 account required.</p>
-              </td>
-              <td class="evt-cta">
-                <a href="https://events.impactuslearning.com/copilot/" target="_blank" rel="noopener" class="btn--signup">
-                  Find out more
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </a>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <div class="evt-thumb"><img src="images/thumb-animation.jpg" alt="AI Animation Masterclass" width="400" height="400" loading="lazy"></div>
-                <div class="evt-tag evt-tag--new">Animation · Level 1</div>
-                <div class="evt-title">AI Animation Masterclass</div>
-              </td>
-              <td class="evt-desc">
-                <p>Create cinematic AI videos from scratch. Produce stunning AI animations using Google Flow, Suno for original music and CapCut for editing — taking an idea all the way to a finished, shareable video. <strong>Online or face-to-face.</strong></p>
-              </td>
-              <td class="evt-desc">
-                <p>Content creators, marketers, educators and business owners who want to make professional-looking AI videos — no prior editing or design experience needed. Google AI Pro required.</p>
-              </td>
-              <td class="evt-cta">
-                <a href="https://events.impactuslearning.com/animation/" target="_blank" rel="noopener" class="btn--signup">
-                  Find out more
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </a>
-              </td>
-            </tr>
-
-          </tbody>
-        </table>
-      </div>
-
     </div>
   </section>
 
   <!-- CTA STRIP -->
-  <section class="cta-section is-visible" data-animate>
+  <section class="cta-section">
     <div class="container">
       <h2 class="cta-section__title">Got a Topic in Mind?</h2>
       <p class="cta-section__sub">If there's something you'd love to learn about, I'd love to hear from you. Drop me a note on WhatsApp and let me know what you're interested in.</p>
@@ -897,8 +622,8 @@
     </div>
   </footer>
 
-  <script src="js/main.js"></script>
-<a href="https://events.impactuslearning.com/portal/" style="position:fixed;bottom:74px;right:16px;z-index:9999;background:#f5b731;color:#101a2d;font-weight:700;padding:12px 18px;border-radius:99px;text-decoration:none;font-family:Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:180px;line-height:1.25;text-align:center" data-ga-event="cta_click" data-ga-label="student_portal" data-ga-location="float">Reserve Seat. Book and Manage Courses.</a>
+  <script src="js/main.js?v=ivory-v1"></script>
+<a href="https://events.impactuslearning.com/portal/" class="rs-float" data-ga-event="cta_click" data-ga-label="student_portal" data-ga-location="float">Reserve Seat. Book and Manage Courses.</a>
 <!-- GOOGLE REVIEWS — two-row carousel (drag either row, click to pause) -->
 <script>
 (function () {
