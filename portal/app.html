@@ -1519,11 +1519,7 @@ const LEVEL_ORDER = [
     name: 'AI Animation Fundamentals',
     url: 'https://events.impactuslearning.com/animation/',
     blurb: 'Best for a fast start. Direct your first AI video in three hours, live online, wherever you are. It is the first part of the Masterclass.' },
-  // Master Copilot (2026-09-17): full day, in person, its own track. No 3-hour Copilot class.
-  { key: 'cp', short: 'Copilot', color: '#0f766e', group: 'Copilot',
-    name: 'Master Copilot: AI for Everyday Work',
-    url: 'https://events.impactuslearning.com/copilot/',
-    blurb: 'AI literacy and everyday productivity with Microsoft 365 Copilot — the AI already inside your Word, Excel, Outlook and Teams. Copilot only: no new tools, no data exposure, no added cost. One full day, in person, practised on your own everyday work.' },
+  // Order (Andrew, 9 Dec 2026, same as the admin legend): Claude, Animation, ChatGPT, then Copilot.
   // ChatGPT (new with the revamp). Course page /chatgpt/ live since 2026-12-08; both classes share it.
   { key: 'gfd', short: 'ChatGPT Masterclass', mini: 'ChatGPT', color: '#1e3a8a', group: 'ChatGPT',
     name: 'Master ChatGPT – Build Your Own AI Assistant',
@@ -1533,6 +1529,11 @@ const LEVEL_ORDER = [
     name: 'ChatGPT Fundamentals',
     url: 'https://events.impactuslearning.com/chatgpt/',
     blurb: 'Best for a fast start. The fundamentals in three hours, live online, wherever you are. It is the first part of the Masterclass.' },
+  // Master Copilot (2026-09-17): full day, in person, its own track. No 3-hour Copilot class.
+  { key: 'cp', short: 'Copilot', color: '#0f766e', group: 'Copilot',
+    name: 'Master Copilot: AI for Everyday Work',
+    url: 'https://events.impactuslearning.com/copilot/',
+    blurb: 'AI literacy and everyday productivity with Microsoft 365 Copilot — the AI already inside your Word, Excel, Outlook and Teams. Copilot only: no new tools, no data exposure, no added cost. One full day, in person, practised on your own everyday work.' },
 ];
 const LEVEL_BY_KEY = Object.fromEntries(LEVEL_ORDER.map(l => [l.key, l]));
 
@@ -1795,7 +1796,11 @@ function renderAgenda() {
 }
 
 function renderCards() {
-  const slugs = Object.keys(courseGroups).filter(s => !calFilter || lvlOf(s).key === calFilter);
+  // Cards follow LEVEL_ORDER (Andrew's course order), not course_families.sort_order; a course type
+  // outside LEVEL_ORDER (corporate, test, retired) keeps its sort_order place after them.
+  const cardRank = (slug) => { const i = LEVEL_ORDER.findIndex(l => l.key === lvlOf(slug).key); return i < 0 ? LEVEL_ORDER.length : i; };
+  const slugs = Object.keys(courseGroups).filter(s => !calFilter || lvlOf(s).key === calFilter)
+    .map((s, i) => [s, i]).sort((x, y) => cardRank(x[0]) - cardRank(y[0]) || x[1] - y[1]).map(x => x[0]);
   if (!slugs.length) { $('courselist').innerHTML = '<p class="muted">No classes for that course right now — choose “All courses” to see everything.</p>'; return; }
   $('courselist').innerHTML = slugs.map(slug => {
     const list = courseGroups[slug];
