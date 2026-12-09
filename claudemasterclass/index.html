@@ -124,7 +124,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
   background:linear-gradient(100deg,var(--gold) 0%,var(--gold-2) 38%,#fff6dc 50%,var(--gold-2) 62%,var(--gold) 100%);background-size:220% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em;}
 .lede{font-size:20.5px;line-height:1.6;color:var(--bone-2);max-width:580px;margin-top:30px;}
 .lede b{color:var(--bone);font-weight:600;}
-.hero__acts{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:36px;}
+.hero__acts{display:flex;flex-wrap:wrap;align-items:center;gap:18px 20px;margin-top:36px;}
 .hero__over{font-size:16.5px;color:var(--bone-2);}
 .hero__over a{color:var(--bone);}
 .hero__date{font-size:15px;color:var(--bone-3);margin-top:20px;max-width:540px;}
@@ -152,6 +152,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
   .js .hero__txt>*:nth-child(3){animation-delay:.16s;}
   .js .hero__txt>*:nth-child(4){animation-delay:.24s;}
   .js .hero__txt>*:nth-child(5){animation-delay:.3s;}
+  .js .hero__txt>*:nth-child(6){animation-delay:.36s;}
   .js .hero h1 .b{animation:foil 2.4s cubic-bezier(.3,.6,.2,1) .5s both;}
   .js .hero__art img{animation:rise 1s cubic-bezier(.2,.7,.2,1) .15s both;}
   .orbit i:nth-child(2){animation:spin 90s linear infinite;}
@@ -160,6 +161,15 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
   @keyframes foil{from{background-position:100% 0;}to{background-position:0 0;}}
   @keyframes spin{to{transform:rotate(360deg);}}
 }
+/* the trainer's certification, beside the main button; the full set is the band under the hero */
+.hero__cred{display:inline-flex;align-items:center;gap:12px;height:68px;padding:0 18px 0 8px;border:1px solid rgba(var(--gold-rgb),.42);border-radius:3px;background:rgba(255,255,255,.04);text-decoration:none;color:var(--bone);transition:border-color .2s,background .2s;}
+.hero__cred:hover{border-color:var(--gold);background:rgba(255,255,255,.07);}
+.hero__cred>img{width:78px;height:78px;margin:-10px 0;flex:none;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55));transition:transform .5s cubic-bezier(.2,.7,.2,1);}
+.hero__cred:hover>img{transform:rotate(-8deg) scale(1.06);}
+.hero__cred b{display:block;font-family:var(--disp);font-weight:400;font-size:22px;line-height:1.1;white-space:nowrap;}
+.hero__cred small{display:block;font-size:13.5px;color:var(--bone-2);margin-top:2px;white-space:nowrap;}
+.hero__over{margin-top:22px;}
+.hero__acts .btn--two{height:68px;padding:0 30px;}
 .rail{border-top:1px solid var(--line);background:var(--bg-2);position:relative;z-index:4;}
 .rail__in{display:grid;grid-template-columns:repeat(4,1fr);}
 .rail__in div{padding:26px 26px 28px;border-left:1px solid var(--line);}
@@ -168,6 +178,32 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
 .rail dd{font-family:var(--disp);font-size:33px;line-height:1.1;margin-top:4px;color:var(--bone);}
 .rail dd small{display:block;font-family:var(--body);font-size:14.5px;color:var(--bone-2);margin-top:6px;}
 
+/* credentials band: the certification first and largest, then the two course badges */
+.creds3{padding:88px 0 96px;}
+.cr{list-style:none;display:grid;grid-template-columns:1.22fr 1fr 1fr;gap:18px;margin-top:50px;}
+.cr__i{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));overflow:hidden;transition:border-color .3s,transform .4s cubic-bezier(.2,.7,.2,1);}
+.cr__i:hover{border-color:rgba(var(--gold-rgb),.6);transform:translateY(-3px);}
+.cr__i figure{position:relative;height:250px;display:grid;place-items:center;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(circle at 50% 46%,rgba(var(--gold-rgb),.16),transparent 62%);}
+.cr__i figure img{width:auto;height:auto;max-width:78%;max-height:178px;border-radius:6px;box-shadow:0 26px 50px -22px #000;transition:transform .6s cubic-bezier(.2,.7,.2,1);}
+.cr__i:hover figure img{transform:scale(1.04) rotate(-1.5deg);}
+.cr__i--lead{border-color:rgba(var(--gold-rgb),.6);box-shadow:0 40px 90px -50px rgba(var(--gold-rgb),.7),inset 0 0 0 1px rgba(var(--gold-rgb),.16);}
+.cr__i--lead figure{background:radial-gradient(circle at 50% 46%,rgba(var(--gold-rgb),.3),transparent 64%);}
+.cr__i--lead figure::before,.cr__i--lead figure::after{content:"";position:absolute;left:50%;top:50%;border-radius:50%;border:1px solid rgba(var(--gold-rgb),.3);}
+.cr__i--lead figure::before{width:236px;height:236px;margin:-118px 0 0 -118px;border-style:dashed;}
+.cr__i--lead figure::after{width:330px;height:330px;margin:-165px 0 0 -165px;border-color:rgba(var(--gold-rgb),.14);}
+.cr__i--lead figure img{max-height:196px;border-radius:0;box-shadow:none;filter:drop-shadow(0 22px 30px rgba(0,0,0,.6));position:relative;z-index:1;}
+.cr__i--lead:hover figure img{transform:scale(1.05) rotate(-6deg);}
+.cr__b{padding:24px 26px 26px;display:flex;flex-direction:column;flex:1;}
+.cr__k{font-size:14px;font-weight:700;color:var(--gold-2);}
+.cr__b h3{font-size:30px;line-height:1.08;margin-top:8px;color:var(--bone);}
+.cr__b h3 i{display:block;color:var(--gold-2);font-size:.82em;margin-top:3px;}
+.cr__i--lead .cr__b h3{font-size:clamp(34px,3.2vw,42px);}
+.cr__b p{font-size:16px;color:var(--bone-2);margin:10px 0 18px;}
+.cr__b .link{margin-top:auto;align-self:flex-start;font-size:15.5px;color:var(--bone);}
+.cr__note{font-size:14.5px;color:var(--bone-3);margin-top:24px;max-width:760px;line-height:1.55;}
+@media (prefers-reduced-motion: no-preference){
+  .cr__i--lead figure::before{animation:spin 70s linear infinite;}
+}
 /* two offers: the seat as a ticket, the second option as one quiet row */
 .ticket-wrap{perspective:1400px;margin-top:54px;}
 .ticket{display:grid;grid-template-columns:minmax(0,1fr) 340px;border-radius:10px;background:var(--bg);color:var(--bone);position:relative;box-shadow:0 34px 70px -28px rgba(var(--bg-rgb),.7);transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.7,.2,1);}
@@ -359,6 +395,11 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
 
 @media(max-width:1000px){
   .nav__r{gap:18px;}
+  .cr{grid-template-columns:1fr 1fr;}
+  .cr__i--lead{grid-column:span 2;flex-direction:row;}
+  .cr__i--lead figure{flex:0 0 44%;height:auto;min-height:250px;border-bottom:0;border-right:1px solid var(--line);}
+  .cr__i--lead .cr__b{justify-content:center;}
+  .cr__i--lead .cr__b .link{margin-top:0;}
   .feat li{grid-template-columns:1fr;gap:2px;}
   .ticket{grid-template-columns:minmax(0,1fr) 300px;}
   .tr{grid-template-columns:260px 1fr;gap:44px;}
@@ -386,6 +427,11 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
   .hero__g{top:auto;bottom:22px;left:0;padding:7px 10px;font-size:13px;}
   .hero__name{padding:8px 12px;font-size:13px;}
   .hero__name b{font-size:20px;}
+  .hero__cred{display:flex;width:100%;height:66px;margin-top:6px;}
+  .hero__cred>img{width:76px;height:76px;margin:-8px 0;}
+  .hero__acts{gap:14px 20px;}
+  .creds3{padding:62px 0 66px;}
+  .cr{margin-top:34px;}
   .rail__in{grid-template-columns:1fr 1fr;}
   .rail__in div{padding:18px 14px 18px 0;border-left:0;}
   .rail__in div:nth-child(even){border-left:1px solid var(--line);padding-left:18px;}
@@ -426,6 +472,13 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
   .cert{grid-template-columns:1fr;gap:44px;}
   .cert figure{max-width:260px;}
   .closer{padding:74px 0;}
+}
+@media(max-width:620px){
+  .cr{grid-template-columns:1fr;}
+  .cr__i--lead{grid-column:auto;flex-direction:column;}
+  .cr__i--lead figure{flex:none;height:240px;min-height:0;border-right:0;border-bottom:1px solid var(--line);}
+  .cr__i figure{height:210px;}
+  .cr__i--lead .cr__b .link{margin-top:auto;}
 }
 
 /* ── Carried over from the previous page, unchanged in markup: the Google reviews strip and the
@@ -670,6 +723,7 @@ a.pw__t:hover .pw__go svg{transform:translateX(6px);}
 </nav>
 
 <nav class="chips" id="chips" aria-label="Jump to a section">
+  <a href="#credentials">Credentials</a>
   <a href="#join">Two ways to join</a>
   <a href="#reviews">Reviews</a>
   <a href="#agentic">Agentic AI</a>
@@ -694,9 +748,14 @@ a.pw__t:hover .pw__go svg{transform:translateX(6px);}
         <!-- Approved wording (PUBLIC-FACTS.md §0.3, Claude full day). Do not edit. -->
         <p class="lede"><b>Best for full understanding.</b> Fundamentals in the morning, then you build an agentic workflow for your own work. You leave with a solution to your problem.</p>
         <div class="hero__acts">
-          <a href="https://events.impactuslearning.com/portal/?course=f2f-claude-fd" class="btn btn--gold" data-ga-event="cta_click" data-ga-label="student_portal" data-ga-location="hero">Reserve Seat. Book and Manage Courses.</a>
-          <span class="hero__over">Overseas? <a href="#join" class="link">Claude Fundamentals is live online</a></span>
+          <a href="https://events.impactuslearning.com/portal/?course=f2f-claude-fd" class="btn btn--gold btn--two" data-ga-event="cta_click" data-ga-label="student_portal" data-ga-location="hero"><span>Reserve Seat.</span><small>Book and Manage Courses.</small></a>
+          <!-- His Anthropic certification, upfront beside the button (Andrew, 9 Dec 2026). The full set is the band under the hero. -->
+          <a class="hero__cred" href="#credentials" data-ga-event="cta_click" data-ga-label="credentials" data-ga-location="hero">
+            <img src="https://events.impactuslearning.com/images/cred-claude-certified-associate.png" alt="Claude Certified Associate, Foundations: Anthropic badge" width="440" height="440">
+            <span><b>Claude Certified Associate</b><small>Your trainer is certified by Anthropic</small></span>
+          </a>
         </div>
+        <p class="hero__over">Overseas? <a href="#join" class="link">Claude Fundamentals is live online</a></p>
         <p class="hero__date" id="heroDate">Dates show here and in Reserve Seat as soon as they are set.</p>
       </div>
       <figure class="hero__art">
@@ -721,6 +780,46 @@ a.pw__t:hover .pw__go svg{transform:translateX(6px);}
     </div>
   </div>
 </header>
+
+<!-- CREDENTIALS (Andrew, 9 Dec 2026): "prominently, but stylishly display my claude associate badge first. followed by the
+     small business badge and then the claude 101... upfront where people can see and have confidence in me."
+     The order is his. Badge images are shown as issued. Names, dates and verify links are from the badge files. -->
+<section class="sec sec--night glow creds3" id="credentials">
+  <div class="wrap">
+    <h2 class="h-lg">Your trainer is <i>Claude-certified.</i></h2>
+    <p class="sub">Dr Andrew Chew holds Anthropic's Claude Certified Associate credential and two Claude Academy course badges.</p>
+    <ul class="cr">
+      <li class="cr__i cr__i--lead">
+        <figure><img src="https://events.impactuslearning.com/images/cred-claude-certified-associate.png" alt="Badge: Claude Certified Associate, Foundations" width="440" height="440" loading="lazy"></figure>
+        <div class="cr__b">
+          <span class="cr__k">Certification</span>
+          <h3>Claude Certified Associate <i>Foundations</i></h3>
+          <p>Issued by Anthropic, 4 Dec 2026.</p>
+          <a class="link" href="https://www.credly.com/badges/81b00e37-c249-47cb-b3df-25b852942469" target="_blank" rel="noopener" data-ga-event="outbound_click" data-ga-label="verify_associate" data-ga-location="credentials">Verify on Credly</a>
+        </div>
+      </li>
+      <li class="cr__i">
+        <figure><img src="https://events.impactuslearning.com/images/cred-academy-ai-fluency-small-businesses.jpg" alt="Claude Academy course completion badge: AI Fluency for small businesses, presented to Andrew Chew, issued June 20, 2026" width="900" height="614" loading="lazy"></figure>
+        <div class="cr__b">
+          <span class="cr__k">Course completion badge</span>
+          <h3>AI Fluency for small businesses</h3>
+          <p>Claude Academy, 20 Jun 2026.</p>
+          <a class="link" href="https://academy.claude.com/verify/385de5cfd0a2ee27faf6ef0cc5e30bb6" target="_blank" rel="noopener" data-ga-event="outbound_click" data-ga-label="verify_small_business" data-ga-location="credentials">Verify at Claude Academy</a>
+        </div>
+      </li>
+      <li class="cr__i">
+        <figure><img src="https://events.impactuslearning.com/images/cred-academy-claude-101.jpg" alt="Claude Academy course completion badge: Claude 101, presented to Andrew Chew, issued June 29, 2026" width="900" height="614" loading="lazy"></figure>
+        <div class="cr__b">
+          <span class="cr__k">Course completion badge</span>
+          <h3>Claude 101</h3>
+          <p>Claude Academy, 29 Jun 2026.</p>
+          <a class="link" href="https://academy.claude.com/verify/48ed4d405c793cb71ef78dc9b55b06f9" target="_blank" rel="noopener" data-ga-event="outbound_click" data-ga-label="verify_claude_101" data-ga-location="credentials">Verify at Claude Academy</a>
+        </div>
+      </li>
+    </ul>
+    <p class="cr__note">These are Dr Andrew Chew's own credentials. Impactus Learning is an independent training provider and is not affiliated with or endorsed by Anthropic.</p>
+  </div>
+</section>
 
 <!-- TWO OFFERS: not equal. Full day is the ticket with the main button; Fundamentals is one quiet row. -->
 <section class="sec sec--paper" id="join">
@@ -4268,6 +4367,7 @@ a.pw__t:hover .pw__go svg{transform:translateX(6px);}
         <h2 class="h-lg">Learn with <i>Dr&nbsp;Andrew Chew.</i></h2>
         <p>Founder and Principal Trainer of Impactus Learning. Andrew trains corporate teams on generative AI and lectures on AI and marketing at university level in Singapore.</p>
         <ul class="creds">
+          <li>Claude Certified Associate, Foundations (Anthropic)</li>
           <li>Certified AI Governance Professional (AIGP, IAPP)</li>
           <li>NTUC Utopia Platinum Awardee 2025</li>
           <li>Corporate clients include DP World and Nespresso</li>
