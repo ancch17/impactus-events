@@ -121,8 +121,20 @@
   .cal-slot .evs { flex:1; min-width:0; }
   .cal-ev { font-size:10px; color:#fff; border-radius:4px; padding:1.5px 4px; margin-bottom:2px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .cal-ev.closed { opacity:.5; }
-  /* Full-day class (2026-12-08): ONE block across the AM and PM rows, no break between them. */
-  .cal-slot.fd .sl { line-height:17px; padding-top:0; }
+  /* Full-day class (2026-12-08): ONE block across the AM and PM rows, no break between them.
+     2026-12-10 (Andrew): AM classes sit at the top, PM in the middle, night at the bottom. So on
+     a full-day date the AM and PM rows stay separate rows of a small grid: the full-day block is
+     one tall block down the left across both rows, and a 3h class that shares the date sits to
+     its right IN ITS OWN ROW (AM beside "AM", PM beside "PM"), never under the block. With no
+     3h class that day the block takes the full width, as before. */
+  .cal-fd { display:grid; grid-template-columns:15px minmax(0,1fr); grid-template-rows:auto auto; column-gap:2px; }
+  .cal-fd.split { grid-template-columns:15px minmax(0,5fr) minmax(0,6fr); }
+  .cal-fd .sl { grid-column:1; font-size:8.5px; color:#c3c9d4; font-weight:700; padding-top:3px; min-height:17px; }
+  .cal-fd .fdcol { grid-column:2; grid-row:1 / span 2; display:flex; flex-direction:column; min-width:0; }
+  .cal-fd .fdcol .fdev { flex:1; }
+  .cal-fd .evs { grid-column:3; min-width:0; }
+  /* Beside a full-day block the column is narrow: wrap rather than clip, so the seat count shows. */
+  .cal-fd.split .evs .cal-ev { white-space:normal; line-height:1.25; }
   .cal-ev.fdev { min-height:32px; white-space:normal; line-height:1.25; display:flex; flex-direction:column; justify-content:center; }
   .cal-ev.fdev small { font-size:8.5px; font-weight:400; opacity:.9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   @media print {
@@ -796,8 +808,10 @@ function renderCalendar() {
       const iso = isoOf(d);
       const out = d.getMonth() !== m;
       // A full-day class starts in the morning and ends in the afternoon. It is drawn as ONE block
-      // across the AM and PM rows with no break (Andrew, 2026-12-07): on such a day those two rows
-      // merge into a single "AM / PM" row, and anything else that day lists under the block.
+      // across the AM and PM rows with no break (Andrew, 2026-12-07).
+      // 2026-12-10 (Andrew): anything else that day must NOT list under the block — a 9am class
+      // was showing beside "PM". The AM and PM rows stay separate; the block runs down the left
+      // across both, and each 3h / 3.5h class sits to its right in its own row (see .cal-fd).
       // Every 3h / 3.5h class still resolves to its own single row via slotsOf().
       const spansDay = (t) => { const ss = slotsOf(t); return ss[0] === 0 && ss.includes(1); };
       const slots = [[], [], []], fd = [];
@@ -817,9 +831,19 @@ function renderCalendar() {
       const slotRow = (lab, key, cls, inner) =>
         `<div class="cal-slot${cls}"><span class="sl">${lab}</span><div class="evs" onclick="event.stopPropagation();calendarSlot(event,'${iso}','${key}')">${inner}</div></div>`;
       const rowOf = (si) => slotRow(['AM', 'PM', 'N'][si], ['am', 'pm', 'n'][si], '', bslots[si].map(blockEv).join('') + slots[si].map(c => classEv(c, false)).join(''));
-      const slotHtml = fd.length
-        ? slotRow('AM<br>PM', 'am', ' fd', [...new Set([...bslots[0], ...bslots[1]])].map(blockEv).join('') + fd.map(c => classEv(c, true)).join('') + slots[0].concat(slots[1]).map(c => classEv(c, false)).join('')) + rowOf(2)
-        : [0, 1, 2].map(rowOf).join('');
+      // On a full-day date: a personal block (BNI etc.) that covers AM and PM joins the tall
+      // column; one that covers a single row stays in that row.
+      const bBoth = bslots[0].filter(x => bslots[1].includes(x));
+      const sideOf = (si) => bslots[si].filter(x => !bBoth.includes(x)).map(blockEv).join('') + slots[si].map(c => classEv(c, false)).join('');
+      const side = [sideOf(0), sideOf(1)];
+      const split = !!(side[0] || side[1]);
+      const fdHtml = () => `<div class="cal-fd${split ? ' split' : ''}">`
+        + `<span class="sl" style="grid-row:1">AM</span><span class="sl" style="grid-row:2">PM</span>`
+        + `<div class="fdcol" onclick="event.stopPropagation();calendarSlot(event,'${iso}','am')">${bBoth.map(blockEv).join('')}${fd.map(c => classEv(c, true)).join('')}</div>`
+        + (split ? `<div class="evs" style="grid-row:1" onclick="event.stopPropagation();calendarSlot(event,'${iso}','am')">${side[0]}</div>`
+                 + `<div class="evs" style="grid-row:2" onclick="event.stopPropagation();calendarSlot(event,'${iso}','pm')">${side[1]}</div>` : '')
+        + `</div>`;
+      const slotHtml = fd.length ? fdHtml() + rowOf(2) : [0, 1, 2].map(rowOf).join('');
       html += `<td class="${out ? 'out' : ''} ${iso < tod ? 'past' : ''} ${iso === tod ? 'today' : ''}" onclick="calendarSlot(event,'${iso}','am')"><span class="dnum">${d.getDate()}</span>${slotHtml}</td>`;
     }
     html += '</tr>';
