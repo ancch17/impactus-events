@@ -335,6 +335,13 @@
         <button class="btn" id="cx-go" style="background:var(--red);color:#fff">Cancel class &amp; notify everyone</button>
         <button class="btn ghost sm" id="cx-close">Close</button>
       </div>
+      <div id="cx-confirm" style="display:none;margin-top:12px;padding:12px 14px;border:1px solid var(--red);border-radius:9px;background:#fff5f5">
+        <div id="cx-confirm-text" style="font-size:14px;line-height:1.5;white-space:pre-line"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn" id="cx-yes" style="background:var(--red);color:#fff">Yes, cancel this class</button>
+          <button class="btn ghost sm" id="cx-no">No, go back</button>
+        </div>
+      </div>
       <div class="msg" id="cancelmsg"></div>
       <div class="msg ok" id="cx-applied" style="display:none"></div>
     </div>
@@ -1411,15 +1418,43 @@ $('copyemails').onclick = () => rosterExport('emails');
 $('copymobiles').onclick = () => rosterExport('mobiles');
 
 // ---------- Shared: call an edge function with the admin's JWT ----------
+// callFn NEVER waits forever and NEVER throws (2026-12-10: "Cancel class" hung on Andrew's
+// phone with nothing on screen and nothing sent). Every caller reads { ok, out.error }, so a
+// stall or a dropped connection now comes back as a plain sentence instead of a dead button.
+//  - session lookup: 8s. Nothing has been sent at that point, so it is safe to say so.
+//  - the request: 170s, longer than any edge function may run. Past that the outcome is
+//    UNKNOWN (these calls move money and send email) — the message says reload and check,
+//    never "try again".
 async function callFn(name, payload) {
-  const { data: { session } } = await sb.auth.getSession();
-  const res = await fetch(SUPABASE_URL + '/functions/v1/' + name, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
-    body: JSON.stringify(payload),
-  });
-  let out = {}; try { out = await res.json(); } catch (e) {}
-  return { ok: res.ok, out };
+  let session = null;
+  try {
+    const got = await Promise.race([
+      sb.auth.getSession(),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('session-timeout')), 8000)),
+    ]);
+    session = got && got.data && got.data.session;
+  } catch (e) {
+    return { ok: false, out: { error: 'This page lost its sign-in and nothing was sent. Reload the page, sign in again if asked, then retry.' } };
+  }
+  if (!session) return { ok: false, out: { error: 'You are signed out, so nothing was sent. Reload the page and sign in again.' } };
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 170000);
+  try {
+    const res = await fetch(SUPABASE_URL + '/functions/v1/' + name, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
+      body: JSON.stringify(payload),
+      signal: ctl.signal,
+    });
+    let out = {}; try { out = await res.json(); } catch (e) {}
+    return { ok: res.ok, out };
+  } catch (e) {
+    return { ok: false, out: { error: ctl.signal.aborted
+      ? 'No answer from the server after 3 minutes. It may still have gone through: reload the page and check before pressing again.'
+      : 'Could not reach the server (connection dropped). Reload the page and check whether it went through before pressing again.' } };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // ---------- Certificates (per-cohort panel) ----------
@@ -1631,11 +1666,14 @@ $('cert-email').onclick = (e) => {
 // the disabled button is only the polite half of the guard.
 let cancelCourse = null;
 let cancelLocked = false;
+let cancelBusy = false;      // a cancellation is in flight (module flag, not button.disabled)
+let cancelAskedAt = 0;       // when the on-page "are you sure?" was shown
 window.openCancel = function (cid) {
   cancelCourse = cid;
   cancelLocked = false;
   $('cx-applied').style.display = 'none';
-  ['cx-bulk','cx-applyall','cx-preview','cx-go','cx-subject','cx-body'].forEach(i => $(i).disabled = false);
+  ['cx-bulk','cx-applyall','cx-preview','cx-go','cx-yes','cx-no','cx-subject','cx-body'].forEach(i => $(i).disabled = false);
+  $('cx-confirm').style.display = 'none';
   $('cx-bulk').value = '';
   const c = byCourse[cid];
   const rows = bookings.filter(b => b.course_id === cid && b.status === 'confirmed');
@@ -1717,6 +1755,7 @@ function updateCancelReady() {
   else if (pending) { el.style.color = 'var(--red)'; el.textContent = `\u26a0 ${pending} of ${total} participant(s) still undecided — every seat needs a choice before this class can be cancelled.`; }
   else { el.style.color = '#1f9d55'; el.textContent = `\u2713 All ${total} participant(s) decided.`; }
   if (!cancelLocked) $('cx-go').disabled = pending > 0;
+  if (!cancelBusy) $('cx-confirm').style.display = 'none';   // the plan changed — ask again
   return pending;
 }
 function actionsLine(a) {
@@ -1734,6 +1773,7 @@ function lockCancelCard(text) {
   document.querySelectorAll('#cancelcard select, #cancelcard button, #cancelcard input, #cancelcard textarea')
     .forEach(el => { if (el.id !== 'cx-close') el.disabled = true; });
   $('cx-undecided').textContent = '';
+  $('cx-confirm').style.display = 'none';
   const el = $('cx-applied');
   el.style.display = ''; el.className = 'msg ok'; el.textContent = text;
 }
@@ -1746,21 +1786,50 @@ $('cx-preview').onclick = async () => {
   const line = actionsLine(out.actions);
   msg('cancelmsg', 'ok', `Would affect ${out.would_affect} participant(s)${line ? ' — ' + line : ''}. No changes made — press “Cancel class & notify” to apply.`);
 };
-$('cx-go').onclick = async () => {
-  if (!cancelCourse || cancelLocked) return;
+// "Are you sure?" is asked ON THE PAGE, never with the browser's confirm() box. On 2026-12-10
+// the button did nothing on Andrew's phone (page opened from the sign-in email): no request
+// was ever sent. A phone browser can swallow or hide confirm(); a box drawn in the page cannot
+// be. The Yes button sits in its own panel, away from the red button, and ignores taps in the
+// first 0.7s, so a double-tap on the red button can never confirm (the 2026-07-30 stray second
+// click must stay impossible).
+$('cx-go').onclick = () => {
+  if (!cancelCourse || cancelLocked || cancelBusy) return;
   if (undecidedRows().length) return msg('cancelmsg', 'err', `Decide what happens to every participant first — still undecided: ${undecidedNames()}.`);
   const c = byCourse[cancelCourse];
   const counts = {};
   Object.values(collectDispositions()).forEach(d => { counts[d.action] = (counts[d.action] || 0) + 1; });
   const plan = actionsLine(counts);
-  if (!confirm(`Cancel ${c.name} on ${fdate(c.cohort_date)}?\n\n${plan || 'No participants.'}\n\nThis applies all refunds/transfers and emails everyone. It can't be undone.`)) return;
-  $('cx-go').disabled = true; msg('cancelmsg', 'ok', 'Cancelling and notifying…');
-  const { ok, out } = await callFn('cancel-cohort', {
-    course_id: cancelCourse, dispositions: collectDispositions(),
-    email: { subject: $('cx-subject').value, body: $('cx-body').value }, whatsapp_url: c.whatsapp_url || null,
-  });
-  $('cx-go').disabled = false;
-  if (!ok) return msg('cancelmsg', 'err', out.error || 'Cancel failed');
+  $('cancelmsg').className = 'msg'; $('cancelmsg').textContent = '';
+  $('cx-confirm-text').textContent = `Cancel ${c.name} on ${fdate(c.cohort_date)}${c.session_time ? ' · ' + c.session_time : ''}?\n\n${plan || 'No participants.'}\n\nThis applies all refunds/transfers and emails everyone. It can't be undone.`;
+  $('cx-confirm').style.display = '';
+  cancelAskedAt = Date.now();
+  $('cx-confirm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+$('cx-no').onclick = () => { if (!cancelBusy) $('cx-confirm').style.display = 'none'; };
+$('cx-yes').onclick = async () => {
+  if (!cancelCourse || cancelLocked || cancelBusy) return;
+  if (Date.now() - cancelAskedAt < 700) return;            // a double-tap is not a yes
+  if (undecidedRows().length) { $('cx-confirm').style.display = 'none'; return msg('cancelmsg', 'err', `Decide what happens to every participant first — still undecided: ${undecidedNames()}.`); }
+  const c = byCourse[cancelCourse];
+  cancelBusy = true;
+  ['cx-go', 'cx-yes', 'cx-no', 'cx-preview'].forEach(i => $(i).disabled = true);
+  // Set directly, not through msg(): msg() wipes an "ok" line after 6s, and this one must stay
+  // on screen until the server has answered.
+  $('cancelmsg').className = 'msg ok';
+  $('cancelmsg').textContent = 'Cancelling and notifying… keep this page open.';
+  let ok = false, out = {};
+  try {
+    ({ ok, out } = await callFn('cancel-cohort', {
+      course_id: cancelCourse, dispositions: collectDispositions(),
+      email: { subject: $('cx-subject').value, body: $('cx-body').value }, whatsapp_url: c.whatsapp_url || null,
+    }));
+  } catch (e) {
+    out = { error: 'Something went wrong on this page before the request finished (' + String((e && e.message) || e) + '). Reload and check the class before pressing again.' };
+  }
+  cancelBusy = false;
+  $('cx-confirm').style.display = 'none';
+  ['cx-go', 'cx-yes', 'cx-no', 'cx-preview'].forEach(i => $(i).disabled = false);
+  if (!ok) { $('cancelmsg').className = 'msg err'; $('cancelmsg').textContent = out.error || 'Cancel failed'; return; }
   const line = actionsLine(out.actions);
   let m = `Class cancelled. ${out.affected} participant(s) processed${line ? ' — ' + line : ''}. Emails sent: ${out.emails_sent}${out.emails_failed ? ', failed: ' + out.emails_failed : ''}.`;
   if (out.note) m += ' ' + out.note;
