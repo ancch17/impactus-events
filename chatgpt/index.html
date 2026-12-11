@@ -108,6 +108,15 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
 .lede b{color:var(--bone);font-weight:600;}
 .hero__acts{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:36px;}
 .hero__over{font-size:16.5px;color:var(--bone-2);}
+p.hero__over{margin-top:22px;}
+/* the trainer's IAPP certification, beside the main button (Andrew, 12 Dec 2026) */
+.hero__cred{display:inline-flex;align-items:center;gap:12px;height:60px;padding:0 18px 0 6px;border:1px solid rgba(217,164,65,.42);border-radius:3px;background:rgba(255,255,255,.04);text-decoration:none;color:var(--bone);transition:border-color .2s,background .2s;}
+.hero__cred:hover{border-color:var(--brass);background:rgba(255,255,255,.07);}
+.hero__cred>img{width:80px;height:80px;margin:-12px 0 -12px -4px;flex:none;filter:drop-shadow(0 0 1px rgba(255,255,255,.4)) drop-shadow(0 8px 16px rgba(0,0,0,.5));transition:transform .5s cubic-bezier(.2,.7,.2,1);}
+.hero__cred:hover>img{transform:rotate(-6deg) scale(1.06);}
+.hero__cred b{display:block;font-family:var(--disp);font-weight:400;font-size:22px;line-height:1.1;white-space:nowrap;}
+.hero__cred small{display:block;font-size:13.5px;color:var(--bone-2);margin-top:2px;white-space:nowrap;}
+@media(max-width:620px){.hero__cred{display:flex;width:100%;height:62px;}}
 .hero__over a{color:var(--bone);}
 .hero__date{font-size:15px;color:var(--bone-3);margin-top:20px;max-width:520px;}
 .hero__date a{color:var(--bone);font-weight:600;text-decoration:none;border-bottom:1px solid var(--brass);}
@@ -430,8 +439,14 @@ a.pw__t:hover .pw__go svg{transform:translateX(6px);}
         <p class="lede"><b>Best for full understanding.</b> Fundamentals and ChatGPT's most powerful features in the morning, then you build your own AI assistant in the afternoon. You leave with an assistant that fits your work.</p>
         <div class="hero__acts">
           <a href="https://events.impactuslearning.com/portal/?course=f2f-chatgpt-fd" class="btn btn--brass" data-ga-event="cta_click" data-ga-label="student_portal" data-ga-location="hero">Reserve Seat. Book and Manage Courses.</a>
-          <span class="hero__over">Overseas? <a href="#join" class="link">ChatGPT Fundamentals is live online</a></span>
+          <!-- His IAPP certification upfront beside the button, like the Claude badge on /claudemasterclass/ (Andrew, 12 Dec 2026).
+               Badge cut from his IAPP certificate (effective 3 Feb 2026, expires 28 Feb 2028); not redrawn or recoloured. -->
+          <a class="hero__cred" href="#trainer" data-ga-event="cta_click" data-ga-label="credentials_aigp" data-ga-location="hero">
+            <img src="https://events.impactuslearning.com/images/cred-iapp-aigp.png" alt="Certified AI Governance Professional (AIGP): IAPP badge" width="440" height="440">
+            <span><b>AI Governance Professional</b><small>Your trainer is certified by the IAPP</small></span>
+          </a>
         </div>
+        <p class="hero__over">Overseas? <a href="#join" class="link">ChatGPT Fundamentals is live online</a></p>
         <p class="hero__date" id="heroDate">No date is open yet. Dates show here and in Reserve Seat as soon as they are set.</p>
       </div>
       <figure class="hero__art">

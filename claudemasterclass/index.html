@@ -201,6 +201,25 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
 .cr__b p{font-size:16px;color:var(--bone-2);margin:10px 0 18px;}
 .cr__b .link{margin-top:auto;align-self:flex-start;font-size:15.5px;color:var(--bone);}
 .cr__note{font-size:14.5px;color:var(--bone-3);margin-top:24px;max-width:760px;line-height:1.55;}
+/* after the Claude badges: his IAPP AI governance certification, one quiet full-width row (Andrew, 12 Dec 2026) */
+.cr__i--wide{grid-column:1/-1;flex-direction:row;align-items:stretch;}
+.cr__i--wide figure{flex:0 0 250px;height:auto;min-height:190px;border-bottom:0;border-right:1px solid var(--line);}
+.cr__i--wide figure img{max-height:150px;max-width:70%;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 1px rgba(255,255,255,.35)) drop-shadow(0 18px 24px rgba(0,0,0,.55));}
+.cr__i--wide:hover figure img{transform:scale(1.05) rotate(-5deg);}
+.cr__i--wide .cr__b{flex-direction:row;align-items:center;gap:18px 40px;padding:26px 34px;}
+.cr__i--wide .cr__t{flex:1;}
+.cr__i--wide .cr__b p{margin:10px 0 0;}
+.cr__i--wide .cr__b .link{margin-top:0;align-self:center;white-space:nowrap;}
+@media(max-width:820px){
+  .cr__i--wide .cr__b{flex-direction:column;align-items:flex-start;}
+  .cr__i--wide .cr__b .link{align-self:flex-start;}
+}
+@media(max-width:620px){
+  .cr .cr__i--wide{flex-direction:column;}
+  .cr .cr__i--wide figure{flex:none;height:180px;min-height:0;border-right:0;border-bottom:1px solid var(--line);}
+  .cr .cr__i--wide figure img{max-height:132px;}
+  .cr .cr__i--wide .cr__b{padding:22px 22px 24px;gap:16px;}
+}
 @media (prefers-reduced-motion: no-preference){
   .cr__i--lead figure::before{animation:spin 70s linear infinite;}
 }
@@ -791,7 +810,7 @@ a.pw__t:hover .pw__go svg{transform:translateX(6px);}
 <section class="sec sec--night glow creds3" id="credentials">
   <div class="wrap">
     <h2 class="h-lg">Your trainer is <i>Claude-certified.</i></h2>
-    <p class="sub">Dr Andrew Chew holds Anthropic's Claude Certified Associate credential and two Claude Academy course badges.</p>
+    <p class="sub">Dr Andrew Chew holds Anthropic's Claude Certified Associate credential and two Claude Academy course badges. He is also an IAPP Certified AI Governance Professional (AIGP).</p>
     <ul class="cr">
       <li class="cr__i cr__i--lead">
         <figure><img src="https://events.impactuslearning.com/images/cred-claude-certified-associate.png" alt="Badge: Claude Certified Associate, Foundations" width="440" height="440" loading="lazy"></figure>
@@ -820,8 +839,21 @@ a.pw__t:hover .pw__go svg{transform:translateX(6px);}
           <a class="link" href="https://academy.claude.com/verify/48ed4d405c793cb71ef78dc9b55b06f9" target="_blank" rel="noopener" data-ga-event="outbound_click" data-ga-label="verify_claude_101" data-ga-location="credentials">Verify at Claude Academy</a>
         </div>
       </li>
+      <!-- After the Claude badges (Andrew, 12 Dec 2026). Badge cut from his IAPP certificate, not redrawn or recoloured.
+           Effective 3 Feb 2026, expires 28 Feb 2028. The certificate number is not published. -->
+      <li class="cr__i cr__i--wide">
+        <figure><img src="https://events.impactuslearning.com/images/cred-iapp-aigp.png" alt="Badge: Certified AI Governance Professional (AIGP), IAPP" width="440" height="440" loading="lazy"></figure>
+        <div class="cr__b">
+          <div class="cr__t">
+            <span class="cr__k">Certification</span>
+            <h3>Certified AI Governance Professional <i>AIGP</i></h3>
+            <p>Issued by the IAPP (International Association of Privacy Professionals), 3 Feb 2026.</p>
+          </div>
+          <a class="link" href="https://iapp.org/certify/aigp/" target="_blank" rel="noopener" data-ga-event="outbound_click" data-ga-label="about_aigp" data-ga-location="credentials">About the AIGP</a>
+        </div>
+      </li>
     </ul>
-    <p class="cr__note">These are Dr Andrew Chew's own credentials. Impactus Learning is an independent training provider and is not affiliated with or endorsed by Anthropic.</p>
+    <p class="cr__note">These are Dr Andrew Chew's own credentials. Impactus Learning is an independent training provider and is not affiliated with or endorsed by Anthropic or the IAPP.</p>
   </div>
 </section>
 

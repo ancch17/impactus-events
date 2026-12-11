@@ -104,6 +104,14 @@ h1 em,h2 em{font-style:italic;font-weight:300;color:var(--gold);}
 .hero__strap .dot{color:var(--gold-2);font-weight:400;margin:0 9px;}
 .hero .lede{font-size:clamp(17.5px,1.7vw,19px);max-width:560px;}
 .hero__acts{display:flex;flex-wrap:wrap;align-items:center;gap:18px 26px;margin-top:34px;}
+/* the trainer's IAPP certification, upfront under the main button (Andrew, 12 Dec 2026) */
+.hero__cred{display:inline-flex;align-items:center;gap:12px;height:60px;padding:0 20px 0 6px;border:1px solid var(--rule-2);border-radius:3px;background:var(--card);text-decoration:none;color:var(--ink);box-shadow:0 14px 30px -22px rgba(60,45,15,.45);transition:border-color .2s,box-shadow .2s;}
+.hero__cred:hover{border-color:var(--gold-2);box-shadow:0 18px 36px -22px rgba(60,45,15,.6);}
+.hero__cred>img{width:80px;height:80px;margin:-12px 0 -12px -4px;flex:none;filter:drop-shadow(0 6px 10px rgba(11,11,13,.22));transition:transform .5s cubic-bezier(.2,.7,.2,1);}
+.hero__cred:hover>img{transform:rotate(-6deg) scale(1.06);}
+.hero__cred b{display:block;font-family:var(--disp);font-weight:400;font-size:22px;line-height:1.1;white-space:nowrap;}
+.hero__cred small{display:block;font-size:13.5px;color:var(--ink-2);margin-top:2px;white-space:nowrap;}
+@media(max-width:620px){.hero__cred{display:flex;width:100%;height:62px;}}
 /* the portrait: a paper disc with a gold hairline, clipped by the facts rule so Andrew stands on it */
 .hero__art{position:relative;height:540px;clip-path:inset(-80px -80px 0 -80px);align-self:end;--ring:460px;--cut:64px;}
 .hero__ring{position:absolute;left:50%;bottom:calc(var(--cut) * -1);width:var(--ring);height:var(--ring);margin-left:calc(var(--ring) / -2);border-radius:50%;border:1.5px solid var(--gold-2);background:radial-gradient(circle at 50% 36%,#FFFDF8 0%,var(--paper-2) 58%,#E7E1D4 100%);}
@@ -394,6 +402,12 @@ a.pw__t:hover .pw__go svg{transform:translateX(6px);}
         <div class="hero__acts">
           <a href="https://events.impactuslearning.com/portal/?course=f2f-copilot" class="btn btn--p" data-ga-event="cta_click" data-ga-label="student_portal" data-ga-location="hero">Reserve Seat. Book and Manage Courses.</a>
           <a href="#day" class="link">See the day</a>
+          <!-- His IAPP certification upfront beside the button, like the Claude badge on /claudemasterclass/ (Andrew, 12 Dec 2026).
+               Badge cut from his IAPP certificate (effective 3 Feb 2026, expires 28 Feb 2028); not redrawn or recoloured. -->
+          <a class="hero__cred" href="#trainer" data-ga-event="cta_click" data-ga-label="credentials_aigp" data-ga-location="hero">
+            <img src="https://events.impactuslearning.com/images/cred-iapp-aigp.png" alt="Certified AI Governance Professional (AIGP): IAPP badge" width="440" height="440">
+            <span><b>AI Governance Professional</b><small>Your trainer is certified by the IAPP</small></span>
+          </a>
         </div>
       </div>
       <figure class="hero__art" aria-hidden="true">

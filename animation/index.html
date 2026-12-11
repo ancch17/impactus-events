@@ -490,6 +490,14 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;}
 /* "Watch the films" beside the Reserve button */
 .hero__watch{display:inline-flex;align-items:center;gap:14px;height:68px;padding:0 20px 0 10px;border:1px solid rgba(var(--gold-rgb),.42);border-radius:3px;background:rgba(255,255,255,.04);text-decoration:none;color:var(--bone);transition:border-color .2s,background .2s;}
 .hero__watch:hover{border-color:var(--gold);background:rgba(255,255,255,.07);}
+/* the trainer's IAPP certification, upfront in the hero (Andrew, 12 Dec 2026); same build as the Watch the films chip */
+.hero__cred{display:inline-flex;align-items:center;gap:12px;height:68px;padding:0 20px 0 6px;border:1px solid rgba(var(--gold-rgb),.42);border-radius:3px;background:rgba(255,255,255,.04);text-decoration:none;color:var(--bone);transition:border-color .2s,background .2s;}
+.hero__cred:hover{border-color:var(--gold);background:rgba(255,255,255,.07);}
+.hero__cred>img{width:84px;height:84px;margin:-12px 0 -12px -4px;flex:none;filter:drop-shadow(0 0 1px rgba(255,255,255,.4)) drop-shadow(0 8px 16px rgba(0,0,0,.55));transition:transform .5s cubic-bezier(.2,.7,.2,1);}
+.hero__cred:hover>img{transform:rotate(-6deg) scale(1.06);}
+.hero__cred b{display:block;font-family:var(--disp);font-weight:400;font-size:22px;line-height:1.1;white-space:nowrap;}
+.hero__cred small{display:block;font-size:13.5px;color:var(--bone-2);margin-top:2px;white-space:nowrap;}
+@media(max-width:620px){.hero__cred{height:60px;}.hero__cred>img{width:78px;height:78px;}}
 .hero__play{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--bg);background:rgb(var(--hue-rgb));box-shadow:0 0 0 6px rgba(var(--hue-rgb),.16),0 0 26px rgba(var(--hue-rgb),.55);transition:transform .4s cubic-bezier(.2,.7,.2,1);}
 .hero__watch:hover .hero__play{transform:scale(1.08);}
 .hero__play svg{margin-left:2px;}
@@ -671,6 +679,12 @@ a.pw__t:hover .pw__go svg{transform:translateX(6px);}
           <a class="hero__watch" href="#films" data-ga-event="cta_click" data-ga-label="watch_films" data-ga-location="hero">
             <span class="hero__play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
             <span><b>Watch the films</b><small>Made with Google Flow</small></span>
+          </a>
+          <!-- His IAPP certification upfront beside the button, like the Claude badge on /claudemasterclass/ (Andrew, 12 Dec 2026).
+               Badge cut from his IAPP certificate (effective 3 Feb 2026, expires 28 Feb 2028); not redrawn or recoloured. -->
+          <a class="hero__cred" href="#trainer" data-ga-event="cta_click" data-ga-label="credentials_aigp" data-ga-location="hero">
+            <img src="https://events.impactuslearning.com/images/cred-iapp-aigp.png" alt="Certified AI Governance Professional (AIGP): IAPP badge" width="440" height="440">
+            <span><b>AI Governance Professional</b><small>Your trainer is certified by the IAPP</small></span>
           </a>
         </div>
         <p class="hero__over">Overseas? <a href="#join" class="link">AI Animation Fundamentals is live online</a></p>
