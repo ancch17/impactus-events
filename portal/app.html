@@ -22,6 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/portal/venues.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   :root { --navy:#2A1A12; --navy2:#1b2942; --amber:#D0935A; --amber-d:#c78d0a; --ink:#1c2333; --mut:#6b7486; --bg:#f6f7fa; --card:#ffffff; --green:#1a9a5c; --line:#e6e9f0; }
@@ -2843,8 +2844,6 @@ const isRemovable = (r) =>
 // seat on. Materials are what Andrew publishes on the admin Classroom tab: course-level items
 // (inherited by every cohort of the course) plus per-class extras.
 const CM_FILE_BASE = SUPABASE_URL + '/storage/v1/object/public/class-materials/';
-const CM_VENUE_FALLBACK = '43A Beach Road, Evershine & Century Complex, 2nd floor (Straits Interactive), Singapore 189681';   // standing F2F venue (26 Sep 2026)
-const CM_VENUE_MAP = 'https://maps.google.com/?cid=13011370814015216630';   // Google Maps pin for Evershine & Century Complex (24 Oct 2026)
 
 async function loadClassroom() {
   const card = $('classroomcard');
@@ -2888,10 +2887,11 @@ function classroomBlock(r, tod) {
   // online. Decided here from the venue the RPC already returns — get_my_classroom's own is_f2f
   // only knows the f2f- course types.
   const inPerson = !!r.is_f2f || (!!L.corp && !!String(r.venue || '').trim());
+  const cmVenue = r.venue || IL_DEFAULT_VENUE, cmPlace = ilVenue(cmVenue);   // address + map from /portal/venues.js
   if (inPerson) {
     joinHtml = '<div style="margin-top:10px;padding:11px 13px;background:var(--bg);border:1px solid var(--line);border-radius:6px">'
-      + '<div style="font-weight:600;font-size:13.5px">' + esc(r.venue || CM_VENUE_FALLBACK)
-      + (/beach road/i.test(r.venue || CM_VENUE_FALLBACK) ? ' <a href="' + CM_VENUE_MAP + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;white-space:nowrap">Open in Google Maps</a>' : '')
+      + '<div style="font-weight:600;font-size:13.5px">' + esc(cmVenue)
+      + (cmPlace && cmPlace.map ? ' <a href="' + esc(cmPlace.map) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;white-space:nowrap">Open in Google Maps</a>' : '')
       + '</div>'
       + '<div class="muted" style="font-size:12.5px;margin-top:3px">' + (L.corp ? 'In-house class at your organisation.' : 'Face-to-face class · doors open 30 minutes before start.')
       + (r.zoom_link ? ' <a href="' + esc(r.zoom_link) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Zoom link</a> only if you\'re asked to join online.' : '')

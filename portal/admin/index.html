@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/portal/venues.js"></script>
 <style>
   :root { --navy:#101a2d; --navy2:#1b2942; --amber:#f5b731; --amber-d:#c78d0a; --ink:#1c2333; --mut:#6b7486; --bg:#f6f7fa; --card:#ffffff; --green:#1a9a5c; --red:#c93b3b; --line:#e6e9f0; }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -266,6 +267,13 @@
         <label style="margin-top:10px">Venue (the client's office — leave blank if the class runs online)</label>
         <input id="f-venue" placeholder="e.g. 50 Raffles Place #16-03, Singapore Land Tower, Singapore 048623">
         <p class="muted" style="margin:6px 0 0;font-size:12px">Price stays S$0 — staff book with a company code, the client pays you by invoice. The portal shows "As quoted", never a figure. Class content goes in this class's own folder on the <a href="classroom" target="_blank">Classroom</a> tab.</p>
+      </div>
+      <!-- Face-to-face public classes (24 Dec 2026): the venue drives {venue} in emails, the student
+           Classroom and Google Calendar. The list lives in /portal/venues.js. -->
+      <div id="f-venuebox" class="hidden" style="margin-top:12px">
+        <label>Venue (students see this in emails and their Classroom)</label>
+        <select id="f-venuepick" style="max-width:520px"></select>
+        <input id="f-venueother" class="hidden" style="margin-top:8px" placeholder="Full address, e.g. 50 Raffles Place #16-03, Singapore 048623">
       </div>
       <label>Details (one-liner shown on portal)</label>
       <input id="f-details" placeholder="Optional description">
@@ -1974,10 +1982,8 @@ function emFollowCohort(cid) {
 // Placeholders {date}/{day}/{dshort}/{time}/{zoomlink}/{zoomid}/{classlink}/{venue}/{doors}
 // resolve from the SELECTED COHORT when a template is loaded — {first}/{name} stay
 // per-recipient and are merged server-side by send-email, so they pass through untouched.
-const EM_DEFAULT_VENUE = '43A Beach Road, Evershine & Century Complex, 2nd floor (Straits Interactive), Singapore 189681';   // standing F2F venue (26 Sep 2026)
-// {venue} at Beach Road also carries the Google Maps pin on the next line — students were struggling to find it (24 Oct 2026).
-const EM_VENUE_MAP = 'https://maps.google.com/?cid=13011370814015216630';
-function emVenue(v) { return /beach road/i.test(v) ? `${v}\nGoogle Maps: ${EM_VENUE_MAP}` : v; }
+// {venue} = address + Google Maps link + directions, all from /portal/venues.js, so the email follows
+// the venue picked on the class. A class with no venue saved uses the first one on that list.
 function emScopeCourse() { const v = $('em-scope').value || ''; return v.startsWith('c:') ? byCourse[v.slice(2)] : null; }
 function renderEmTemplates() {
   const c = emScopeCourse();
@@ -2006,7 +2012,7 @@ function emResolve(text, c) {
     zoomlink: c.zoom_link || '',
     zoomid: String(c.zoom_meeting_id || '').replace(/^(\d{3})(\d{4})(\d+)$/, '$1 $2 $3'),
     classlink: c.classroom_url || '',
-    venue: emVenue(c.venue || EM_DEFAULT_VENUE),
+    venue: ilVenueText(c.venue || IL_DEFAULT_VENUE),
     doors: emDoors(c.session_time),
     walink: c.whatsapp_url || '',        // merged onto the course from course_secrets_admin
   };
@@ -2188,9 +2194,24 @@ function renderForm() {
 // starts at S$0 (staff book with a company code; the client is invoiced).
 function renderCorpBox() {
   const corp = isCorpFamily($('f-family').value);
+  $('f-venuebox').classList.toggle('hidden', corp || !isF2FFamily($('f-family').value));
   $('f-corpbox').classList.toggle('hidden', !corp);
   if (corp && !editingCourse && $('f-price').value === '') $('f-price').value = 0;
 }
+// Venue dropdown for face-to-face public classes. An address that isn't on the list shows as "Other".
+function setVenue(v) {
+  const known = ilVenue(v || IL_DEFAULT_VENUE);
+  $('f-venuepick').innerHTML = IL_VENUES.map(x => `<option value="${x.key}">${esc(x.label)}</option>`).join('') + '<option value="other">Other address…</option>';
+  $('f-venuepick').value = known ? known.key : 'other';
+  $('f-venueother').value = known ? '' : v;
+  $('f-venueother').classList.toggle('hidden', !!known);
+}
+function readVenue() {
+  const k = $('f-venuepick').value;
+  return k === 'other' ? $('f-venueother').value.trim() : (IL_VENUES.find(x => x.key === k) || IL_VENUES[0]).address;
+}
+$('f-venuepick').onchange = () => $('f-venueother').classList.toggle('hidden', $('f-venuepick').value !== 'other');
+setVenue(null);
 // The portal dropdown is a view over the two DB flags. is_full only ever applied while the
 // cohort was open, so "not open" collapses to Hidden however is_full happens to be set.
 function setPortalState(c) {
@@ -2225,12 +2246,13 @@ window.editCohort = function (cid, noScroll) {
   const corp = isCorpFamily(c.family_id);
   $('f-title').value = corp && c.name !== (families.find(f => f.id === c.family_id) || {}).name ? c.name : '';
   $('f-venue').value = corp ? (c.venue || '') : '';
+  setVenue(corp ? null : c.venue);
   renderCorpBox();
   $('f-cancel').classList.remove('hidden');
   renderFormActions(cid); renderCohorts(); emFollowCohort(cid);
   if (!noScroll) $('formcard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
-$('f-cancel').onclick = () => { editingCourse = null; $('formtitle').textContent = 'Add a new cohort'; ['f-family','f-date','f-price','f-details','f-whatsapp','f-title','f-venue'].forEach(i => $(i).value = ''); renderCorpBox(); setSessionTime(null); setPortalState(null); $('f-cancel').classList.add('hidden'); renderFormActions(null); selectedCourse = rosterCourse; renderCohorts(); };
+$('f-cancel').onclick = () => { editingCourse = null; $('formtitle').textContent = 'Add a new cohort'; ['f-family','f-date','f-price','f-details','f-whatsapp','f-title','f-venue'].forEach(i => $(i).value = ''); setVenue(null); renderCorpBox(); setSessionTime(null); setPortalState(null); $('f-cancel').classList.add('hidden'); renderFormActions(null); selectedCourse = rosterCourse; renderCohorts(); };
 $('f-save').onclick = async () => {
   const fam = families.find(f => f.id === $('f-family').value);
   if (!fam) return msg('formmsg', 'err', 'Pick a course — cohorts without one never reach the student portal.');
@@ -2242,6 +2264,9 @@ $('f-save').onclick = async () => {
     if (!title) return msg('formmsg', 'err', 'Give the corporate class a title — e.g. "Master Copilot: AI for Legal Work".');
     rec.name = title;
     rec.venue = $('f-venue').value.trim() || null;
+  } else if (isF2FFamily(fam.id)) {
+    rec.venue = readVenue();
+    if (!rec.venue) return msg('formmsg', 'err', 'Type the venue address, or pick one from the list.');
   }
   let error;
   if (editingCourse) ({ error } = await sb.from('courses').update(rec).eq('id', editingCourse));
