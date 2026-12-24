@@ -254,7 +254,11 @@
           <option value="9:00am – 12:00pm">AM · 9:00am – 12:00pm</option>
           <option value="2:00pm – 5:00pm">PM · 2:00pm – 5:00pm</option>
           <option value="7:00pm – 10:00pm">Night · 7:00pm – 10:00pm</option>
-        </select></div>
+        </select>
+          <!-- Custom start / end for in-person classes (24 Dec 2026) -->
+          <div id="f-timebox" class="hidden" style="display:flex;gap:8px;align-items:center;margin-top:8px">
+            <input type="time" id="f-start" step="900" aria-label="Start time"> <span class="muted">to</span> <input type="time" id="f-end" step="900" aria-label="End time">
+          </div></div>
         <div><label>Price (SGD)</label><input type="number" id="f-price" min="0" step="1" placeholder="180"></div>
       </div>
       <!-- Corporate classes only (Corp Class Half Day / Full Day, 2026-11-10): one course type covers
@@ -368,7 +372,7 @@
 
     <div class="card" id="emailcard">
       <h2>Email students</h2>
-      <p class="muted" style="margin-top:-6px;margin-bottom:12px">Send an announcement via Impactus Learning (noreply@impactuslearning.com). Use {first} for the student's first name. The class WhatsApp link is added as a footnote automatically. Picking a class up top sets both dropdowns below for you. Then <strong>load a template</strong> — {date}, {day}, {time}, {zoomlink}, {zoomid}, {classlink}, {venue}, {doors} and {walink} fill themselves from that cohort. If the body carries {walink}, leave the footnote dropdown on “— none —” so the group link isn’t sent twice. Everyone in the class starts ticked under <strong>Recipients</strong> — untick anyone you want to leave out, or filter and use Select all / Unselect all.</p>
+      <p class="muted" style="margin-top:-6px;margin-bottom:12px">Send an announcement via Impactus Learning (noreply@impactuslearning.com). Use {first} for the student's first name. The class WhatsApp link is added as a footnote automatically. Picking a class up top sets both dropdowns below for you. Then <strong>load a template</strong> — {date}, {day}, {start}, {end}, {time}, {zoomlink}, {zoomid}, {classlink}, {venue}, {doors} and {walink} fill themselves from that cohort. If the body carries {walink}, leave the footnote dropdown on “— none —” so the group link isn’t sent twice. Everyone in the class starts ticked under <strong>Recipients</strong> — untick anyone you want to leave out, or filter and use Select all / Unselect all.</p>
       <div class="formgrid">
         <div><label>Send to</label><select id="em-scope"></select></div>
         <div><label>Attach WhatsApp footnote from</label><select id="em-wa"><option value="">— none —</option></select></div>
@@ -912,17 +916,46 @@ const firstTime = (T) => T[Object.keys(T)[0]];
 // Older cohorts may carry a legacy string ("7:00pm-10:00pm SGT"); keep it selectable so
 // editing one doesn't silently retime it.
 function setSessionTime(v) {
-  const sel = $('f-time');
-  const T = slotTimesFor($('f-family').value);
+  const sel = $('f-time'), fam = $('f-family').value;
+  const T = slotTimesFor(fam);
   const KEYS = Object.keys(T);                    // three for online/F2F, one for a full day
   const LBL = { am: 'AM', pm: 'PM', n: 'Night', fd: 'Full day' };
-  sel.innerHTML = KEYS.map(k => `<option value="${T[k]}">${LBL[k]} · ${T[k]}</option>`).join('');
+  // In-person classes can also run at any start / end. Online ones keep the house times, because
+  // create-zoom always opens the meeting at the house start time for that slot.
+  const custom = isInPersonFamily(fam);
+  sel.innerHTML = KEYS.map(k => `<option value="${T[k]}">${LBL[k]} · ${T[k]}</option>`).join('')
+    + (custom ? '<option value="custom">Custom time…</option>' : '');
+  $('f-start').value = $('f-end').value = '';
   if (v && !KEYS.some(k => T[k] === v)) {
+    const r = timeRange(v);
+    if (custom && r && `${r[0]} – ${r[1]}` === v) {
+      $('f-start').value = to24(r[0]); $('f-end').value = to24(r[1]);
+      sel.value = 'custom'; showTimeBox(); return;
+    }
     const o = document.createElement('option');
     o.value = v; o.textContent = v + ' (existing)'; o.dataset.legacy = '1';
     sel.appendChild(o);
   }
-  sel.value = v || firstTime(T);
+  sel.value = v || firstTime(T); showTimeBox();
+}
+const isInPersonFamily = (famId) => /^(f2f|corp)-/.test(famSlug(famId));
+// "9:30am – 6:00pm" -> ['9:30am', '6:00pm'], or null when it doesn't hold two clear times.
+function timeRange(t) {
+  const m = String(t || '').match(/\d{1,2}(?::\d{2})?\s*(?:am|pm)/gi) || [];
+  return m.length === 2 ? m.map(x => x.toLowerCase().replace(/\s+/g, '').replace(/^(\d{1,2})(am|pm)$/, '$1:00$2')) : null;
+}
+const to24 = (t) => { const m = t.match(/(\d+):(\d+)(am|pm)/); return String(m[1] % 12 + (m[3] === 'pm' ? 12 : 0)).padStart(2, '0') + ':' + m[2]; };
+const to12 = (t) => { const [h, m] = t.split(':').map(Number); return `${(h + 11) % 12 + 1}:${String(m).padStart(2, '0')}${h < 12 ? 'am' : 'pm'}`; };
+function showTimeBox() { const on = $('f-time').value === 'custom'; $('f-timebox').classList.toggle('hidden', !on); $('f-timebox').style.display = on ? 'flex' : 'none'; }
+$('f-time').onchange = () => {
+  if ($('f-time').value === 'custom' && !$('f-start').value) { const r = timeRange(firstTime(slotTimesFor($('f-family').value))); $('f-start').value = to24(r[0]); $('f-end').value = to24(r[1]); }
+  showTimeBox();
+};
+// What the form will save. '' = custom picked but not a usable start / end.
+function readSessionTime() {
+  if ($('f-time').value !== 'custom') return $('f-time').value.trim();
+  const a = $('f-start').value, b = $('f-end').value;
+  return a && b && a < b ? `${to12(a)} – ${to12(b)}` : '';
 }
 
 // Calendar clicks drive the cohort form below, so it always shows what you just clicked.
@@ -1979,7 +2012,7 @@ function emFollowCohort(cid) {
 }
 
 // ---------- Email templates (per course family; Andrew, 2026-08-10) ----------
-// Placeholders {date}/{day}/{dshort}/{time}/{zoomlink}/{zoomid}/{classlink}/{venue}/{doors}
+// Placeholders {date}/{day}/{dshort}/{time}/{start}/{end}/{zoomlink}/{zoomid}/{classlink}/{venue}/{doors}
 // resolve from the SELECTED COHORT when a template is loaded — {first}/{name} stay
 // per-recipient and are merged server-side by send-email, so they pass through untouched.
 // {venue} = address + Google Maps link + directions, all from /portal/venues.js, so the email follows
@@ -1990,8 +2023,15 @@ function renderEmTemplates() {
   // family-specific templates for the selected cohort first, then generic (family_id null)
   const list = emailTemplates.filter(t => (c && t.family_id === c.family_id) || !t.family_id);
   $('em-tpl').innerHTML = list.length
-    ? list.map(t => `<option value="${t.id}">${esc(t.name)}${t.family_id ? '' : ' (generic)'}</option>`).join('')
+    ? list.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')
     : '<option value="">' + (c ? '— no templates for this course yet —' : '— pick a cohort above to see its templates —') + '</option>';
+  // Start on the prep email that fits the class picked, e.g. "Pre-class welcome Claude - f2f".
+  if (c) {
+    const what = famSlug(c.family_id) + ' ' + c.name;
+    const kind = /copilot/i.test(what) ? 'Copilot' : /chatgpt/i.test(what) ? 'ChatGPT' : /animation|automation/i.test(what) ? 'Animation' : 'Claude';
+    const best = list.find(t => t.name === `Pre-class welcome ${kind} - ${isInPersonFamily(c.family_id) ? 'f2f' : 'Online'}`);
+    if (best) $('em-tpl').value = best.id;
+  }
 }
 function emDoors(sessionTime) {
   // "9:00am – 12:30pm" -> doors 30 min before the start -> "8:30am"
@@ -2009,6 +2049,8 @@ function emResolve(text, c) {
     dshort: d ? d.toLocaleDateString('en-SG', { day: 'numeric', month: 'short' }) : '',
     day: d ? d.toLocaleDateString('en-SG', { weekday: 'long' }) : '',
     time: c.session_time || '',
+    start: (timeRange(c.session_time) || [])[0] || '',
+    end: (timeRange(c.session_time) || [])[1] || '',
     zoomlink: c.zoom_link || '',
     zoomid: String(c.zoom_meeting_id || '').replace(/^(\d{3})(\d{4})(\d+)$/, '$1 $2 $3'),
     classlink: c.classroom_url || '',
@@ -2017,7 +2059,7 @@ function emResolve(text, c) {
     walink: c.whatsapp_url || '',        // merged onto the course from course_secrets_admin
   };
   const missing = new Set();
-  const out = String(text || '').replace(/\{(date|dshort|day|time|zoomlink|zoomid|classlink|venue|doors|walink)\}/g,
+  const out = String(text || '').replace(/\{(date|dshort|day|time|start|end|zoomlink|zoomid|classlink|venue|doors|walink)\}/g,
     (_, k) => map[k] || (missing.add(k), `⚠${k}-MISSING⚠`));
   return { out, missing: [...missing] };
 }
@@ -2183,8 +2225,9 @@ function renderForm() {
     if (f && f.default_price_sgd != null && !editingCourse) $('f-price').value = f.default_price_sgd;
     // Online and F2F run different-length slots, so switching course keeps the SLOT (AM stays AM)
     // and swaps the times to that course's house set. A legacy free-typed time is left alone.
-    const prev = $('f-time').value;
+    let prev = readSessionTime();
     const T = slotTimesFor($('f-family').value);
+    if (prev && !editingCourse && !isInPersonFamily($('f-family').value) && !HOUSE_TIMES.includes(prev)) prev = T[SLOT_KEYS[slotOf(prev)]] || firstTime(T);   // online: house times only
     // Switching TO a full-day course has no AM/PM/Night to keep, so fall back to its one time.
     setSessionTime(HOUSE_TIMES.includes(prev) ? (T[SLOT_KEYS[slotOf(prev)]] || firstTime(T)) : prev);
     renderCorpBox();
@@ -2256,7 +2299,8 @@ $('f-cancel').onclick = () => { editingCourse = null; $('formtitle').textContent
 $('f-save').onclick = async () => {
   const fam = families.find(f => f.id === $('f-family').value);
   if (!fam) return msg('formmsg', 'err', 'Pick a course — cohorts without one never reach the student portal.');
-  const rec = { family_id: fam.id, name: fam.name, cohort_date: $('f-date').value, session_time: $('f-time').value.trim() || null,
+  if ($('f-time').value === 'custom' && !readSessionTime()) return msg('formmsg', 'err', 'Fill in the start and end time, with the end after the start.');
+  const rec = { family_id: fam.id, name: fam.name, cohort_date: $('f-date').value, session_time: readSessionTime() || null,
     price_sgd: Number($('f-price').value), details: $('f-details').value.trim() || null, whatsapp_url: $('f-whatsapp').value.trim() || null, ...readPortalState() };
   if (!rec.cohort_date || !(rec.price_sgd >= 0)) return msg('formmsg', 'err', 'Date and price are required.');
   if (isCorpFamily(fam.id)) {
